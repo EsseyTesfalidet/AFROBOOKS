@@ -10,3 +10,8 @@ export const TRANSLATION_LANGUAGES = [
 ] as const;
 export type TranslationLanguage = typeof TRANSLATION_LANGUAGES[number]['code'];
 export const translationLanguage = (code: string) => TRANSLATION_LANGUAGES.find(language => language.code === code);
+
+export function translationTitleProblem(title: string, code: string): string | null {
+  if (translationLanguage(code)?.ethiopic && /\p{Script=Cyrillic}/u.test(title)) return 'Check the translated title: it contains unexpected Cyrillic letters. Correct them before publishing.';
+  return null;
+}

@@ -11,9 +11,13 @@ import { WatchError } from './watchErrors';
 import { escapeTranslationText, type TranslationContext } from './adminTranslations';
 
 export const TRANSLATION_COVER_MODEL = 'gemini-3.1-flash-lite-image';
+let fallbackFontReady: Promise<Buffer> | undefined;
 export async function composeTranslationCover(art: Buffer, title: string, author: string) {
-  const titleImage = await sharp({ text: { text: `<span foreground="#fff3dc" weight="bold">${escapeTranslationText(title)}</span>`, font: 'Noto Sans Ethiopic 64', fontfile: path.join(process.cwd(), 'public/fonts/NotoSansEthiopic.ttf'), width: 760, height: 230, align: 'centre', rgba: true, wrap: 'word-char' } }).png().toBuffer();
-  const authorImage = await sharp({ text: { text: `<span foreground="#e8d2a3">${escapeTranslationText(author)}</span>`, font: 'DM Sans 28', fontfile: path.join(process.cwd(), 'public/fonts/DMSans.ttf'), width: 740, height: 60, align: 'centre', rgba: true, wrap: 'word-char' } }).png().toBuffer();
+  // Lambda has fewer system fonts than the build machine. Register the bundled
+  // Latin/Cyrillic fallback before Pango shapes either title or author text.
+  await (fallbackFontReady ||= sharp({ text: { text: '.', font: 'Manrope 12', fontfile: path.join(process.cwd(), 'public/fonts/Manrope.ttf'), rgba: true } }).png().toBuffer().catch(error => { fallbackFontReady = undefined; throw error; }));
+  const titleImage = await sharp({ text: { text: `<span foreground="#fff3dc" weight="bold">${escapeTranslationText(title)}</span>`, font: 'Noto Sans Ethiopic,Manrope 64', fontfile: path.join(process.cwd(), 'public/fonts/NotoSansEthiopic.ttf'), width: 760, height: 230, align: 'centre', rgba: true, wrap: 'word-char' } }).png().toBuffer();
+  const authorImage = await sharp({ text: { text: `<span foreground="#e8d2a3">${escapeTranslationText(author)}</span>`, font: 'Manrope,Noto Sans Ethiopic 28', width: 740, height: 60, align: 'centre', rgba: true, wrap: 'word-char' } }).png().toBuffer();
   const [t, a] = await Promise.all([sharp(titleImage).metadata(), sharp(authorImage).metadata()]);
   const shade = Buffer.from('<svg width="900" height="1350"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="45%" stop-color="#110e09" stop-opacity="0"/><stop offset="70%" stop-color="#110e09" stop-opacity="1"/><stop offset="100%" stop-color="#110e09" stop-opacity="1"/></linearGradient></defs><rect width="900" height="1350" fill="url(#shade)"/><rect x="70" y="941" width="760" height="3" fill="#c5a56a"/><text x="450" y="1310" text-anchor="middle" font-family="sans-serif" font-size="20" letter-spacing="5" fill="#c5a56a">AFRONARRA</text></svg>');
   return sharp(art, { limitInputPixels: 8000000, animated: false }).rotate().resize(900, 1350, { fit: 'cover' }).composite([

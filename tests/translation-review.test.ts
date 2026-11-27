@@ -41,7 +41,7 @@ test('preferred terms use literal Unicode boundaries and preserve author text', 
   assert.equal(targets[0].text, 'ዓናንሲ $1000 ከፊሉ።');
 });
 
-test('only reviewed CC BY pilot stories are selectable; workspace is author-only', () => {
+test('only reviewed CC BY pilot stories are selectable; workspace is admin-only', () => {
   assert.equal(TRANSLATION_TITLES.length, 5);
   assert.ok(TRANSLATION_TITLES.every(title => title.language === 'English' && title.regions.length === 0 && title.license === 'CC BY 3.0'));
   assert.equal(accountPageAccess('/translation-studio', undefined, null), 'login');

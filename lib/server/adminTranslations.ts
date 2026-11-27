@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { getAdminDb, getAdminBucket } from '@/lib/firebase/admin';
-import { translationLanguage } from '@/lib/translations/languages';
+import { translationLanguage, translationTitleProblem } from '@/lib/translations/languages';
 import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationProject } from '@/lib/translations/adminTypes';
 import { reviewTranslation } from '@/lib/translations/review';
 import { adminTranslationSource, joinTranslationBlocks } from './adminTranslationSource';
@@ -166,6 +166,8 @@ export function translatedChapterHtml(text: string) { return text.split(/\n\s*\n
 
 export async function publishAdminTranslation(context: Context, actor: AuthenticatedRequestUser, input: Extract<z.infer<typeof adminTranslationAction>, { action: 'publish' }>) {
   const { source, language, ref, db } = context;
+  const titleProblem = translationTitleProblem(input.title, language.code);
+  if (titleProblem) throw new WatchError(422, titleProblem);
   if (!context.project?.coverArtPath || !context.project.priceResearch) throw new WatchError(422, 'Generate a cover and check the suggested price before publishing.');
   if (source.title.regions.length && input.rightsEvidence.trim().length < 80) throw new WatchError(422, 'This original is cleared only for limited territories. Add evidence that permits publishing the translation in all territories where AfroNarra sells it.');
   const type = source.title.category === 'African stories' ? 'short_story' : 'book';

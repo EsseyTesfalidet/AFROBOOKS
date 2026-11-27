@@ -82,6 +82,7 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
   w = await workspace(); const publish = { expectedVersion: w.project.version, title: 'ተዳልዩ ዝተሓትመ', editorCredit: 'AfroNarra editors', price: 25, rightsConfirmed: true, rightsEvidence: '' };
   assert.equal([...states.keys()].filter(key => /^books\/[^/]+$/.test(key)).length, 1, 'generation does not publish anything');
   assert.equal((await post('publish', { ...publish, rightsConfirmed: false })).status, 400);
+  assert.equal((await post('publish', { ...publish, title: 'ነዊሕ биг ሰብ' })).status, 422, 'unexpected Cyrillic in an Ethiopic title needs correction before publishing');
   const published = await post('publish', publish); assert.equal(published.status, 200); const edition = await published.json();
   const policy = states.get('platformBookRevenue/' + edition.bookId); assert.equal(platformTranslationRevenue(policy, 'alice').recipient, 'platform'); assert.equal(policy.language, 'ti');
   assert.equal(states.get('books/' + edition.bookId).status, 'live'); assert.equal(states.get('books/' + edition.bookId).price, 25);

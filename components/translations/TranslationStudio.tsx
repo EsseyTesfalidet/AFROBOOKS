@@ -7,7 +7,7 @@ import { BookOpen, Check, ImagePlus, Languages, Pause, Search, Sparkles } from '
 import { useAuthStore } from '@/store/authStore';
 import { authenticatedGet, authenticatedPost } from '@/lib/firebase/request';
 import { FREE_TITLES, type FreeTitle } from '@/lib/free/catalog';
-import { TRANSLATION_LANGUAGES } from '@/lib/translations/languages';
+import { TRANSLATION_LANGUAGES, translationTitleProblem } from '@/lib/translations/languages';
 import type { AdminTranslationChapter, AdminTranslationWorkspace } from '@/lib/translations/adminTypes';
 import './translation-studio.css';
 
@@ -120,6 +120,7 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
   const reviewed = project?.reviewedChapters.length || 0, readyChapters = workspace?.chapters.filter(item => (project?.cursor || 0) > item.lastPart).length || 0;
   const cents = priceCents(price), validPrice = cents !== null && cents >= (source.category === 'African stories' ? 10 : 50) && cents <= 999;
   const allGenerated = complete && !!project?.coverPath && !!project.priceResearch;
+  const titleProblem = translationTitleProblem(title, language);
   return <>
     {loading && <p role="status" className="translation-notice">Opening this translation workspace…</p>}
     {error && <div role="alert" className="translation-error">{error}<button type="button" disabled={!!busy} onClick={() => { setError(''); setLoading(true); void refresh().catch(reason => setError(problem(reason))).finally(() => setLoading(false)); }}>Reload saved progress</button></div>}
@@ -146,7 +147,7 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
           <p className="translation-small">Title and author are typeset separately for clear Tigrinya and other supported text. Saving edition details updates the cover preview.</p>
         </div><div className="translation-details">
           <label>Translated book title<input lang={language} value={title} maxLength={200} onChange={event => { setTitle(event.target.value); metadataChanged(); }} /></label>
-          <label>Editorial credit<input value={credit} maxLength={120} onChange={event => { setCredit(event.target.value); metadataChanged(); }} /></label>
+          {titleProblem && <p role="alert" className="translation-error">{titleProblem}</p>}<label>Editorial credit<input value={credit} maxLength={120} onChange={event => { setCredit(event.target.value); metadataChanged(); }} /></label>
           <label>Reader price (USD)<input inputMode="decimal" value={price} maxLength={5} onChange={event => { setPrice(event.target.value); metadataChanged(); }} /></label>
           <p className="translation-small">{source.category === 'African stories' ? 'Small-price stories share a cart payment. Existing cart minimums apply after discounts.' : 'Low-cost launch suggestions start at $0.99–$1.99, depending on length. You choose the final price.'}</p>
           <button type="button" className="translation-button" disabled={!!busy || !validPrice || !title.trim() || !credit.trim()} onClick={() => void operation('details', async () => { await post('details', { expectedVersion: project.version, title: title.trim(), editorCredit: credit.trim(), price: cents }); metadataEdited.current = false; setDetailsDirty(false); }, 'Edition details saved.')}>Save edition details</button>
@@ -158,7 +159,7 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
         {workspace.restrictedSource && <label className="translation-rights">Publishing-rights evidence<p>This original is cleared only for {source.regions.join(', ')}. Before selling the translation in all AfroNarra territories, record evidence for the exact edition and territories. Translation does not remove the original copyright restrictions.</p><textarea rows={4} maxLength={2000} value={rightsEvidence} onChange={event => setRightsEvidence(event.target.value)} placeholder="Rights sources, dates, permission or public-domain assessment covering the sale territories…" /></label>}
         <label className="translation-confirm"><input type="checkbox" checked={rights} onChange={event => setRights(event.target.checked)} /><span>I have reviewed every chapter, approved the cover and reader price, and confirmed the publishing rights and credits.</span></label>
         <p className="translation-revenue">Revenue recipient: <strong>AfroNarra’s existing Stripe account</strong>. The platform keeps proceeds after payment processing. Readers buy once and retain the edition in their library.</p>
-        <div className="translation-actions"><button type="button" className="translation-button translation-primary" disabled={!!busy || chapterDirty || detailsDirty || !allGenerated || reviewed !== workspace.chapters.length || !rights || !validPrice || !title.trim() || !credit.trim() || (workspace.restrictedSource && rightsEvidence.trim().length < 80)} onClick={() => void operation('publish', async () => { await post('publish', { expectedVersion: project.version, title: title.trim(), editorCredit: credit.trim(), price: cents, rightsConfirmed: true, rightsEvidence }); }, 'The translated edition is published for readers.')}><Check size={17} />{busy === 'publish' ? 'Publishing…' : project.bookId ? 'Publish reviewed updates' : 'Publish translated edition'}</button>{project.bookId && <Link href={`/book/${project.bookId}`} className="translation-button">View published edition</Link>}</div>
+        <div className="translation-actions"><button type="button" className="translation-button translation-primary" disabled={!!busy || !!titleProblem || chapterDirty || detailsDirty || !allGenerated || reviewed !== workspace.chapters.length || !rights || !validPrice || !title.trim() || !credit.trim() || (workspace.restrictedSource && rightsEvidence.trim().length < 80)} onClick={() => void operation('publish', async () => { await post('publish', { expectedVersion: project.version, title: title.trim(), editorCredit: credit.trim(), price: cents, rightsConfirmed: true, rightsEvidence }); }, 'The translated edition is published for readers.')}><Check size={17} />{busy === 'publish' ? 'Publishing…' : project.bookId ? 'Publish reviewed updates' : 'Publish translated edition'}</button>{project.bookId && <Link href={`/book/${project.bookId}`} className="translation-button">View published edition</Link>}</div>
         {!allGenerated || reviewed !== workspace.chapters.length ? <p className="translation-small">Complete generation, cover and pricing, then mark every chapter reviewed to enable publication.</p> : (chapterDirty || detailsDirty) && <p className="translation-small">Save your latest edits before publishing.</p>}
       </section>}
     </>}
