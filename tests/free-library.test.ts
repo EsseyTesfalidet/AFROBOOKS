@@ -1,27 +1,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { FREE_TITLES, freeTitle, freeAvailable, freeAudioAt, freeMediaUrl, type FreeContent } from '../lib/free/catalog';
+import { FREE_TITLES, freeTitle, freeAvailable, freeAudioAt, freeMediaUrl } from '../lib/free/catalog';
 import { sanitizeChapter } from '../lib/utils/sanitizeChapter';
 import { mobileReturnPath } from '../lib/auth/mobileAccess';
 
-test('the free collection contains complete reviewed stories, original credits and a complete classic edition', () => {
-  assert.equal(FREE_TITLES.length, 4);
-  assert.equal(new Set(FREE_TITLES.map(title=>title.id)).size, 4);
+test('the 50-edition collection retains source rights, original credits and verified cloud-only import records', () => {
+  assert.equal(FREE_TITLES.length, 50);
+  assert.equal(new Set(FREE_TITLES.map(title=>title.id)).size, 50);
   assert.ok(FREE_TITLES.some(title=>title.language==='Tigrinya'));
+  assert.equal(FREE_TITLES.filter(title=>title.category==='African stories').length,30);
+  assert.equal(FREE_TITLES.filter(title=>title.category==='Classics').length,20);
+  assert.equal(FREE_TITLES.filter(title=>title.hasAudio).length,30);
+  const audit=JSON.parse(readFileSync('content/free-library/import-audit.json','utf8'));
+  assert.equal(audit.summary.privateCloudOnly,true);
+  const originals=new Set(['a-very-tall-man','i-like-to-read','i-like-to-read-tigrinya','aesops-fables']);
   for (const title of FREE_TITLES) {
     assert.ok(title.attribution && title.licenseUrl.startsWith('https://') && title.sourceUrl.startsWith('https://'));
     assert.doesNotMatch(title.license, /NC|ND/);
-    const staged = `.vercel/free-library/books/${title.id}.json`;
-    // Source bodies are kept in private cloud storage, never in public assets
-    // or the app bundle. The local curation cache is optional in CI.
-    if(!existsSync(staged))continue;
-    const content = JSON.parse(readFileSync(staged, 'utf8')) as FreeContent;
-    assert.ok(content.chapters.length > 1);
-    content.chapters.forEach((chapter,index)=>{assert.equal(chapter.chapterNumber,index+1);assert.ok(chapter.title&&chapter.content.trim());for(const image of chapter.content.matchAll(/src="([^"]+)"/g))assert.ok(existsSync('.vercel/free-library/assets/'+image[1].replace('/free-library/','')));});
-    for(const track of content.tracks){assert.ok(track.durationSeconds>0);assert.ok(freeMediaUrl(track.url));if(track.url.startsWith('/'))assert.ok(existsSync('.vercel/free-library/assets/'+track.url.replace('/free-library/','')));}
-    if(title.id==='aesops-fables'){assert.equal(content.chapters.length,285);assert.equal(content.tracks.length,26);assert.match(title.description,/not a recording of the entire collection/);}
+    if(title.cover)assert.ok(existsSync('public'+title.cover));
+    if(title.id==='aesops-fables')assert.match(title.description,/not a recording of the entire collection/);
+    if(originals.has(title.id))continue;
+    const record=audit.editions[title.id];
+    assert.ok(record.chapters>1&&record.bytes<2_000_000);
+    assert.match(record.cloudSha256,/^[a-f0-9]{64}$/);
+    assert.equal(record.recordings>0,title.hasAudio);
+    if(title.category==='Classics'){
+      assert.deepEqual(title.regions,['US']);
+      assert.equal(record.sources.length,record.chapters);
+      assert.ok(record.sources.every((source:{url:string;sha256:string})=>source.url.includes(record.revision)&&/^[a-f0-9]{64}$/.test(source.sha256)));
+    }
   }
+  for(const location of ['public/free-library/audio','public/free-library/images','.vercel/free-library/books','.vercel/free-library/assets'])assert.equal(existsSync(location),false,'Full bodies/media must not be stored locally');
 });
 
 test('uncleared territories and unknown title IDs cannot grant access to classic files', () => {

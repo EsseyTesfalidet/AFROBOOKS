@@ -4,10 +4,10 @@ async function main(){
   const title=JSON.parse(fs.readFileSync('content/free-library/catalog.json','utf8')).find(item=>item.id==='i-like-to-read');
   const bundle=await build({bundle:true,write:false,platform:'browser',format:'iife',loader:{'.css':'empty'},define:{'process.env.NODE_ENV':'"production"'},stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
     import React from 'react';import {createRoot} from 'react-dom/client';
-    import FreeReadGate from './components/free/FreeReadGate';import Listen from './components/free/FreeListenButton';import Library from './components/free/FreeSavedShelf';import Player from './components/listen/AudioPlayer';
+    import FreeReadGate from './components/free/FreeReadGate';import Listen from './components/free/FreeListenButton';import Library from './components/free/FreeSavedShelf';import Player from './components/listen/AudioPlayer';import Catalog from './components/free/FreeCatalog';
     import {useAuthStore} from './store/authStore';import {useReaderStore} from './store/readerStore';
     window.login=uid=>useAuthStore.setState({firebaseUser:uid?{uid}:null,userProfile:uid?{uid,role:'buyer',status:'active'}:null,loading:false});window.login(null);useReaderStore.getState().setReadingMode('pages');
-    const title=${JSON.stringify(title)};const audio=new URLSearchParams(location.search).has('audio');createRoot(document.getElementById('root')).render(audio?<><Listen title={title}/><Library/><Player/></>:<FreeReadGate title={title}/>);
+    const title=${JSON.stringify(title)};const query=new URLSearchParams(location.search);const audio=query.has('audio');createRoot(document.getElementById('root')).render(query.has('catalog')?<Catalog/>:audio?<><Listen title={title}/><Library/><Player/></>:<FreeReadGate title={title}/>);
   `},plugins:[{name:'boundaries',setup(builder){
     builder.onResolve({filter:/^next\/(link|image|navigation)$/},args=>({path:args.path,namespace:'fixture'}));
     builder.onResolve({filter:/^@\/lib\/firebase\/request$/},()=>({path:'request',namespace:'fixture'}));
@@ -22,6 +22,7 @@ async function main(){
   const states=new Map(),calls=[];const {Mp3Encoder}=await import('@breezystack/lamejs');const encoder=new Mp3Encoder(1,22050,128),chunks=[];for(let start=0;start<44100;start+=1152)chunks.push(Buffer.from(encoder.encodeBuffer(Int16Array.from({length:Math.min(1152,44100-start)},(_,i)=>Math.round(Math.sin((start+i)*440*Math.PI*2/22050)*5000)))));chunks.push(Buffer.from(encoder.flush()));const mp3=Buffer.concat(chunks);
   const server=http.createServer((request,response)=>{
     if(request.url==='/app.js'){response.setHeader('Content-Type','application/javascript');return response.end(bundle.outputFiles[0].text);}
+    if(/^\/free-library\/covers\/\d{4}\.jpg$/.test(request.url)){const file='public'+request.url;if(fs.existsSync(file)){response.setHeader('Content-Type','image/jpeg');return response.end(fs.readFileSync(file));}response.statusCode=404;return response.end();}
     if(request.url.startsWith('/api/')){
       const uid=request.headers['x-fixture-uid']||'';calls.push({path:request.url,uid,method:request.method});response.setHeader('Content-Type','application/json');if(!uid){response.statusCode=401;return response.end(JSON.stringify({error:'Sign in first.'}));}
       if(!request.url.startsWith('/api/free')){response.statusCode=500;return response.end(JSON.stringify({error:'Paid API used by free content.'}));}
@@ -50,8 +51,14 @@ async function main(){
     await page.getByRole('button',{name:'Listen free',exact:true}).waitFor();assert.ok(states.get('alice').seconds>=0);
     for(const width of [320,390,844,1280]){await page.setViewportSize({width,height:width===844?390:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`player fits ${width}px`);}
     await page.evaluate(()=>window.login('bob'));await page.waitForFunction(()=>!document.querySelector('audio'));
+    await page.goto(base+'?catalog');await page.getByRole('status').getByText('50 free titles',{exact:true}).waitFor();assert.equal(await page.locator('article').count(),50);
+    await page.getByRole('button',{name:'Classics',exact:true}).click();await page.getByRole('status').getByText('20 free titles',{exact:true}).waitFor();
+    await page.getByRole('searchbox').fill('du bois');await page.getByRole('status').getByText('4 free titles',{exact:true}).waitFor();
+    await page.getByRole('searchbox').clear();await page.getByRole('button',{name:'All titles',exact:true}).click();await page.getByRole('button',{name:'Audiobooks',exact:true}).click();await page.getByRole('status').getByText('30 free titles',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Read & listen',exact:true}).click();await page.getByRole('combobox',{name:'Free collection language'}).selectOption('Tigrinya');await page.getByRole('status').getByText('1 free title',{exact:true}).waitFor();
+    for(const width of [320,390,844,1280]){await page.setViewportSize({width,height:width===844?390:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`catalog fits ${width}px`);}
     assert.equal(calls.some(call=>!call.uid),false);assert.equal(calls.some(call=>!call.path.startsWith('/api/free')),false);assert.deepEqual(errors,[]);
-    console.log('PASS mandatory sign-in, full free chapters, account-isolated cloud resume, protected audio playback, logout cleanup and responsive player.');
+    console.log('PASS mandatory sign-in, full free chapters, account-isolated cloud resume, protected playback, 50-title search/category/language filters, logout cleanup and responsive layouts.');
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

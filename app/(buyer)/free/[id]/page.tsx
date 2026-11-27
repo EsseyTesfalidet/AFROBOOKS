@@ -12,7 +12,7 @@ type Props = { params: Promise<{ id: string }> };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = freeTitle((await params).id);
-  return title ? discoveryMetadata(`${title.title} — Free ${title.language} Story`, title.description, `/free/${title.id}`) : { title: 'Free title unavailable', robots: { index:false,follow:false } };
+  return title ? discoveryMetadata(`${title.title} — Free ${title.language} ${title.category==='Classics'?'Book':'Story'}`, title.description, `/free/${title.id}`) : { title: 'Free title unavailable', robots: { index:false,follow:false } };
 }
 export default async function FreeTitlePage({ params }: Props) {
   const title = freeTitle((await params).id); if (!title) notFound();

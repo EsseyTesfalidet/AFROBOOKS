@@ -92,5 +92,1128 @@
       "sha256": "774576141d851b0e356f43f7ca64039db64031bab0957986591442a3acad887d",
       "audio": "https://librivox.org/aesops-fables-volume-1-fables-1-25/"
     }
+  },
+  {
+    "id": "counting-animals",
+    "title": "Counting animals",
+    "author": "Zanele Buthelezi, Thembani Dladla, Clare Verbeek",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Zanele Buthelezi, Thembani Dladla, Clare Verbeek, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0327.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0327/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Counting animals. Written by Zanele Buthelezi, Thembani Dladla, Clare Verbeek; illustrated by Rob Owen. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0327_counting-animals.md",
+      "sha256": "b0538593457e44adb0c6b33a3e05c5062930f95c146226dadf250a1e97ca88bb",
+      "media": "https://www.storybookscanada.ca/stories/en/0327/",
+      "mediaPageSha256": "072856e29acca38f5976e9e690d8950ad0a0792416ae64c542eb0daf54183865"
+    }
+  },
+  {
+    "id": "fire",
+    "title": "Fire",
+    "author": "Deborah Namugosa, Beatrice Nabune, Alison Tukei, Rose Sabano",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Deborah Namugosa, Beatrice Nabune, Alison Tukei, Rose Sabano, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0302.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0302/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Fire. Written by Deborah Namugosa, Beatrice Nabune, Alison Tukei, Rose Sabano; illustrated by Rob Owen. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0302_fire.md",
+      "sha256": "8b2eab28d9ae11962f66cfd1fb42459d8b4f6e742ea398e5d96328e4f1ae6e12",
+      "media": "https://www.storybookscanada.ca/stories/en/0302/",
+      "mediaPageSha256": "1f0dc96abfcec4986f435160646a6ee6eb0ad843902901df6356a534953324f0"
+    }
+  },
+  {
+    "id": "the-hungry-crocodile",
+    "title": "The hungry crocodile",
+    "author": "Christian G.",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Christian G., with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0156.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0156/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "The hungry crocodile. Written by Christian G.; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0156_the-hungry-crocodile.md",
+      "sha256": "ce72a0b69846985b9f0818bee8b56a8fd792903ad6aa252cda1d8bdc109af0b6",
+      "media": "https://www.storybookscanada.ca/stories/en/0156/",
+      "mediaPageSha256": "30972e9bdaab4764bdcc0482eef9d4b893fb576bd10aeaa5042c6f61162bc461"
+    }
+  },
+  {
+    "id": "what-are-you-doing",
+    "title": "What are you doing?",
+    "author": "Nina Orange",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Nina Orange, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0008.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0008/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "What are you doing?. Written by Nina Orange; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0008_what-are-you-doing.md",
+      "sha256": "188eeccc3f8f990fee46ba3f160366764b36d9293ef1406b93cc62df1eccbbc1",
+      "media": "https://www.storybookscanada.ca/stories/en/0008/",
+      "mediaPageSha256": "eb3b7a5a227d813c4c81e3de0fff3ae85290261c4b027a8e4366d995e24446be"
+    }
+  },
+  {
+    "id": "why-hippos-have-no-hair",
+    "title": "Why hippos have no hair",
+    "author": "Basilio Gimo, David Ker",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Basilio Gimo, David Ker, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0111.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0111/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Why hippos have no hair. Written by Basilio Gimo, David Ker; illustrated by Carol Liddiment. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0111_why-hippos-have-no-hair.md",
+      "sha256": "9b45e8e999d4e441b3362e14059cc77eae9cc7e59b86542565b2d9585a5bc618",
+      "media": "https://www.storybookscanada.ca/stories/en/0111/",
+      "mediaPageSha256": "49e8ad4b93c2f0a0b573f9df8f70acae47430a357c98028dc154c6222618c165"
+    }
+  },
+  {
+    "id": "children-of-wax",
+    "title": "Children of wax",
+    "author": "Southern African Folktale",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Southern African Folktale, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0337.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0337/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Children of wax. Written by Southern African Folktale; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0337_children-of-wax.md",
+      "sha256": "805b0a167d90bcb25e47de2a6296d57c29b42904b02952c422d4c5327a08cfb0",
+      "media": "https://www.storybookscanada.ca/stories/en/0337/",
+      "mediaPageSha256": "5e31fb1613ac69957255e555927cfb01b7af7d61c1c5ff21704a03debfe80367"
+    }
+  },
+  {
+    "id": "tingi-and-the-cows",
+    "title": "Tingi and the cows",
+    "author": "Ingrid Schechter",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ingrid Schechter, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0210.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0210/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Tingi and the cows. Written by Ingrid Schechter; illustrated by Ingrid Schechter. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0210_tingi-and-the-cows.md",
+      "sha256": "059a53b8eafed084ca0339335f7c421ef64e17a068dde07545c9763ccf30a1e1",
+      "media": "https://www.storybookscanada.ca/stories/en/0210/",
+      "mediaPageSha256": "84913d6771d2e8890f90551b182c82a5dbf05b1e309ffd577df69931877a7a0e"
+    }
+  },
+  {
+    "id": "tom-the-banana-seller",
+    "title": "Tom the banana seller",
+    "author": "Humphreys Odunga",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Humphreys Odunga, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0296.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0296/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Tom the banana seller. Written by Humphreys Odunga; illustrated by Zablon Alex Nguku. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0296_tom-the-banana-seller.md",
+      "sha256": "62e91168e3ec0ecbc2e604baf73c33b1b69ee65848ae5199fc25c6bfcf71efa7",
+      "media": "https://www.storybookscanada.ca/stories/en/0296/",
+      "mediaPageSha256": "f4ad14cfe918c73feec442d98aef0fdda7967991762f149ec63f9e84f543e581"
+    }
+  },
+  {
+    "id": "decision",
+    "title": "Decision",
+    "author": "Ursula Nafula",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ursula Nafula, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0027.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0027/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Decision. Written by Ursula Nafula; illustrated by Vusi Malindi. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0027_decision.md",
+      "sha256": "a4d058ab621973c179804bef43ff84a75746d4f62c938a9f6be70d99c140b156",
+      "media": "https://www.storybookscanada.ca/stories/en/0027/",
+      "mediaPageSha256": "669aa3af9f19785bd1b0efb1a9ec3386a14e08a170d1f873457cb0a50af263cf"
+    }
+  },
+  {
+    "id": "punishment",
+    "title": "Punishment",
+    "author": "Adelheid Marie Bwire",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Adelheid Marie Bwire, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0342.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0342/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Punishment. Written by Adelheid Marie Bwire; illustrated by Melany Pietersen. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0342_punishment.md",
+      "sha256": "09250e771c10a4dd548e9a99427e0a1835b1439e9241e679895abe26dc922d7b",
+      "media": "https://www.storybookscanada.ca/stories/en/0342/",
+      "mediaPageSha256": "d32b67a04beff7d428cdef2af05828c9a55eb897ca2e17b289459fa0a84208ef"
+    }
+  },
+  {
+    "id": "khalai-talks-to-plants",
+    "title": "Khalai talks to plants",
+    "author": "Ursula Nafula",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ursula Nafula, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0089.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0089/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Khalai talks to plants. Written by Ursula Nafula; illustrated by Jesse Pietersen. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0089_khalai-talks-to-plants.md",
+      "sha256": "e4b6404f0f2c52ab2caaf964aa6f866cf4cdd35d9036d019be5fc4cd776942a6",
+      "media": "https://www.storybookscanada.ca/stories/en/0089/",
+      "mediaPageSha256": "7e9728a74f91ce088831d60130089476d21796983316bc22c4d8314d9fc349ee"
+    }
+  },
+  {
+    "id": "zama-is-great",
+    "title": "Zama is great!",
+    "author": "Michael Oguttu",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Michael Oguttu, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0095.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0095/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Zama is great!. Written by Michael Oguttu; illustrated by Vusi Malindi. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0095_zama-is-great.md",
+      "sha256": "b8258fbe933abf5521341f8c56b95800e889ef70356b5671819e591f4a94b9c6",
+      "media": "https://www.storybookscanada.ca/stories/en/0095/",
+      "mediaPageSha256": "87edc241ae07f38f3529530fe9fd6c0a98bc5b598cb2f6632efad400d991d684"
+    }
+  },
+  {
+    "id": "goat-dog-and-cow",
+    "title": "Goat, Dog, and Cow",
+    "author": "Fabian Wakholi",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Fabian Wakholi, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0004.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0004/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Goat, Dog, and Cow. Written by Fabian Wakholi; illustrated by Marleen Visser, Ingrid Schechter. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0004_goat-dog-and-cow.md",
+      "sha256": "37a94dc6188d5d1f039e9f0fa0fe4cc3cdcc54c65163cbb92f2c1eeb5dcf3a52",
+      "media": "https://www.storybookscanada.ca/stories/en/0004/",
+      "mediaPageSha256": "14bc04c72831722563b383326c6272d6b8453fdeaa2f436773d2997263fe8e98"
+    }
+  },
+  {
+    "id": "donkey-child",
+    "title": "Donkey Child",
+    "author": "Lindiwe Matshikiza",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Lindiwe Matshikiza, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0201.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0201/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Donkey Child. Written by Lindiwe Matshikiza; illustrated by Meghan Judge. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0201_donkey-child.md",
+      "sha256": "62b21da246dfa854c324b2656fd362b1cbc922b05149de0b9cce95460d189dfe",
+      "media": "https://www.storybookscanada.ca/stories/en/0201/",
+      "mediaPageSha256": "c0ad026480ba2f249a9c44c9012a01ded8aafabaa12cc628e0c5cf5bb0d8dddc"
+    }
+  },
+  {
+    "id": "anansi-and-wisdom",
+    "title": "Anansi and Wisdom",
+    "author": "Ghanaian folktale",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ghanaian folktale, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0006.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0006/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Anansi and Wisdom. Written by Ghanaian folktale; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0006_anansi-and-wisdom.md",
+      "sha256": "10443df452ac05b0efeeb038168d848e0496129efcf81bb3b173d847c05ba321",
+      "media": "https://www.storybookscanada.ca/stories/en/0006/",
+      "mediaPageSha256": "7a959737de2f6931e73651fe361133c93b47fdf4b78c0cbc3b05d6c354e984ef"
+    }
+  },
+  {
+    "id": "a-tiny-seed-the-story-of-wangari-maathai",
+    "title": "A Tiny Seed: The Story of Wangari Maathai",
+    "author": "Nicola Rijsdijk",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Nicola Rijsdijk, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0110.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0110/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "A Tiny Seed: The Story of Wangari Maathai. Written by Nicola Rijsdijk; illustrated by Maya Marshak. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0110_a-tiny-seed-the-story-of-wangari-maathai.md",
+      "sha256": "26380f8e67773cc1f493d0c2d84c8651e41e7281a6288966709d8e80694ba783",
+      "media": "https://www.storybookscanada.ca/stories/en/0110/",
+      "mediaPageSha256": "610658cbc4ad58fe3a3a6e9a8af221f9afde13196687245a2e0b2d49d358fba3"
+    }
+  },
+  {
+    "id": "hen-and-eagle",
+    "title": "Hen and Eagle",
+    "author": "Ann Nduku",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ann Nduku, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0158.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0158/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Hen and Eagle. Written by Ann Nduku; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0158_hen-and-eagle.md",
+      "sha256": "c387c6682322e33d0a4ca2e0c5fc75fa9c4d3dc583d132d71980115308e7bede",
+      "media": "https://www.storybookscanada.ca/stories/en/0158/",
+      "mediaPageSha256": "aef59c795d20367a422a0405958dcd6eee3d597e397f5c75142e811d5d6d1957"
+    }
+  },
+  {
+    "id": "the-day-i-left-home-for-the-city",
+    "title": "The day I left home for the city",
+    "author": "Lesley Koyi, Ursula Nafula",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Lesley Koyi, Ursula Nafula, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0324.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0324/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "The day I left home for the city. Written by Lesley Koyi, Ursula Nafula; illustrated by Brian Wambi. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0324_the-day-i-left-home-for-the-city.md",
+      "sha256": "087cc98065e05f8a09a19afec3423c80206cb621e60f758a8170aeb3f6388982",
+      "media": "https://www.storybookscanada.ca/stories/en/0324/",
+      "mediaPageSha256": "b4dc0d7f17734dc12e11d38e9959d7508146202ad5602f07261b5ee89b15b401"
+    }
+  },
+  {
+    "id": "chicken-and-millipede",
+    "title": "Chicken and Millipede",
+    "author": "Winny Asara",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Winny Asara, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0141.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0141/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Chicken and Millipede. Written by Winny Asara; illustrated by Magriet Brink. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0141_chicken-and-millipede.md",
+      "sha256": "d0cff1f6dded6dae3e2ef6c7c73a4aeb9f1a15a825293b033b4d7cb7f796e738",
+      "media": "https://www.storybookscanada.ca/stories/en/0141/",
+      "mediaPageSha256": "7e325ce0c0f80bd13120d068b5b400b7a5856cf43c8a218f8ec3f3f728d65b0e"
+    }
+  },
+  {
+    "id": "nozibele-and-the-three-hairs",
+    "title": "Nozibele and the three hairs",
+    "author": "Tessa Welch",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Tessa Welch, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0066.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0066/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Nozibele and the three hairs. Written by Tessa Welch; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0066_nozibele-and-the-three-hairs.md",
+      "sha256": "11b7199f8c469d4f164be575a6e96dca40d1a4c464538fe85eca5d51d6c1c2f2",
+      "media": "https://www.storybookscanada.ca/stories/en/0066/",
+      "mediaPageSha256": "e1736d6b77527ad6988449d4c46e5cb0178e2513e38d2db78723ac96176a7878"
+    }
+  },
+  {
+    "id": "sakimas-song",
+    "title": "Sakima's song",
+    "author": "Ursula Nafula",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ursula Nafula, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0315.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0315/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Sakima's song. Written by Ursula Nafula; illustrated by Peris Wachuka. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0315_sakimas-song.md",
+      "sha256": "19f8c60e2f3ff4399cce4fb617ee0f9ad5c61b13a7c0331a0f9d011ddbca82c7",
+      "media": "https://www.storybookscanada.ca/stories/en/0315/",
+      "mediaPageSha256": "27336ecbb6da46ca38c4e843ba3fc16f78d0116a496a0245decd31f68e1bba10"
+    }
+  },
+  {
+    "id": "what-vusis-sister-said",
+    "title": "What Vusi's sister said",
+    "author": "Nina Orange",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Nina Orange, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0291.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0291/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "What Vusi's sister said. Written by Nina Orange; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0291_what-vusis-sister-said.md",
+      "sha256": "c8426f9435eac1ba0f857f924805429666da755abfca6184689b3d9efb798d6c",
+      "media": "https://www.storybookscanada.ca/stories/en/0291/",
+      "mediaPageSha256": "999e1371a92662302426d10d9b58fc3b0a8fe80cba16ffe7acad2891248bea1a"
+    }
+  },
+  {
+    "id": "the-honeyguides-revenge",
+    "title": "The Honeyguide's revenge",
+    "author": "Zulu folktale",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Zulu folktale, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0072.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0072/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "The Honeyguide's revenge. Written by Zulu folktale; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0072_the-honeyguides-revenge.md",
+      "sha256": "39c45f28a597e105141400632149a8112f2f47caee64003e8473c811c7bc7ec3",
+      "media": "https://www.storybookscanada.ca/stories/en/0072/",
+      "mediaPageSha256": "075a96ea11e02bfdb2452e89c47fe1be697bcf31f2709dda8c4407ebc8ef3db2"
+    }
+  },
+  {
+    "id": "grandmas-bananas",
+    "title": "Grandma's bananas",
+    "author": "Ursula Nafula",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Ursula Nafula, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0294.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0294/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Grandma's bananas. Written by Ursula Nafula; illustrated by Catherine Groenewald. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0294_grandmas-bananas.md",
+      "sha256": "934f4d98a3112def848096459e3033cbf9a299c2fd53823fc41e39062a991458",
+      "media": "https://www.storybookscanada.ca/stories/en/0294/",
+      "mediaPageSha256": "13b31da45f515fd7838fb0a61720b518a8ba4d738d60569580aa8b791236a2e6"
+    }
+  },
+  {
+    "id": "holidays-with-grandmother",
+    "title": "Holidays with grandmother",
+    "author": "Violet Otieno",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Violet Otieno, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0243.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0243/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Holidays with grandmother. Written by Violet Otieno; illustrated by Catherine Groenewald. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0243_holidays-with-grandmother.md",
+      "sha256": "4dc22bddd286d4b57e0d1b1e74bfa66633f119c111be3f635425ac4c13087325",
+      "media": "https://www.storybookscanada.ca/stories/en/0243/",
+      "mediaPageSha256": "6cabb6a19ccb845cc02b7ef2367916f026b865bb5535b60408e41f034d238083"
+    }
+  },
+  {
+    "id": "simbegwire",
+    "title": "Simbegwire",
+    "author": "Rukia Nantale",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Rukia Nantale, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0052.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0052/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Simbegwire. Written by Rukia Nantale; illustrated by Benjamin Mitchley. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0052_simbegwire.md",
+      "sha256": "2ce46f86ba37d3be7faa34ca7d05a3a4db7d8048a4832397ae706dbb1610a7a1",
+      "media": "https://www.storybookscanada.ca/stories/en/0052/",
+      "mediaPageSha256": "4a0305d6e7a4ea5e724b96d8af10829c3be79721e94693c0bf3cc37a28c30bd6"
+    }
+  },
+  {
+    "id": "magozwe",
+    "title": "Magozwe",
+    "author": "Lesley Koyi",
+    "language": "English",
+    "category": "African stories",
+    "description": "An illustrated African story by Lesley Koyi, with a full English recording by Darshan Soni.",
+    "cover": "/free-library/covers/0262.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0262/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "narrator": "Darshan Soni",
+    "attribution": "Magozwe. Written by Lesley Koyi; illustrated by Wiehan de Jager. Narration by Darshan Soni. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 4.0. Layout adapted for AfroNarra; source wording retained. Cover resized with a plain margin.",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0262_magozwe.md",
+      "sha256": "17cca581cb243f9aee884c7405434c7c0474c4b1a5f3fc435c9652d3e38fd1f6",
+      "media": "https://www.storybookscanada.ca/stories/en/0262/",
+      "mediaPageSha256": "004a8187708d9ebe8d115b78674bf7ae9e65dd4fe708ef8cea32f7341e110f26"
+    }
+  },
+  {
+    "id": "the-interesting-narrative-of-the-life-of-olaudah-equiano",
+    "title": "The Interesting Narrative of the Life of Olaudah Equiano",
+    "author": "Olaudah Equiano",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Interesting Narrative of the Life of Olaudah Equiano by Olaudah Equiano. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/olaudah-equiano/the-interesting-narrative-of-the-life-of-olaudah-equiano",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Interesting Narrative of the Life of Olaudah Equiano, by Olaudah Equiano. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Frans van der Mijn; Suzanne Shell; Diane Monico; Distributed Proofreaders; Threadable; B. Timothy Keith; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/olaudah-equiano_the-interesting-narrative-of-the-life-of-olaudah-equiano/b2402b7ea423ea21047a11043ed5ee0f4d0b756e/src/epub/content.opf",
+      "sha256": "181e9caf9a73c227a31321f1f2e7d9165e75295f85ff6ff015a22f3469b22c89",
+      "revision": "b2402b7ea423ea21047a11043ed5ee0f4d0b756e",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-quest-of-the-silver-fleece",
+    "title": "The Quest of the Silver Fleece",
+    "author": "W. E. B. Du Bois",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Quest of the Silver Fleece by W. E. B. Du Bois. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/w-e-b-du-bois/the-quest-of-the-silver-fleece",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Quest of the Silver Fleece, by W. E. B. Du Bois. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Winslow Homer; Suzanne Shell; Martin Pettit; Distributed Proofreaders; Bennett Helm; Weijia Cheng. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/w-e-b-du-bois_the-quest-of-the-silver-fleece/30afaac1d199dbff7fd4844a5c331187bcae9f52/src/epub/content.opf",
+      "sha256": "fde915df56a2367f72285bf7ce7ff18a38ab894b1f923d176ad57fd300e706f6",
+      "revision": "30afaac1d199dbff7fd4844a5c331187bcae9f52",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "dark-princess",
+    "title": "Dark Princess",
+    "author": "W. E. B. Du Bois",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Dark Princess by W. E. B. Du Bois. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/w-e-b-du-bois/dark-princess",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Dark Princess, by W. E. B. Du Bois. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Anonymous; Wikisource; Cecil New; Vince Rice. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/w-e-b-du-bois_dark-princess/8ba3831e7be9899aac9803ed12552c8deb20a44d/src/epub/content.opf",
+      "sha256": "879c8806c46fabbeea21e199441949b7a98db051a259c54884d7e6aa8c1737e4",
+      "revision": "8ba3831e7be9899aac9803ed12552c8deb20a44d",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "darkwater",
+    "title": "Darkwater",
+    "author": "W. E. B. Du Bois",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Darkwater by W. E. B. Du Bois. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/w-e-b-du-bois/darkwater",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Darkwater, by W. E. B. Du Bois. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Edward Mitchell Bannister; Suzanne Shell; Audrey Longhurst; Distributed Proofreaders; Lukas Bystricky; David Grigg. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/w-e-b-du-bois_darkwater/a21cc42d99de083b6895a37250d0e1befbedc6ca/src/epub/content.opf",
+      "sha256": "bb97aa71cba674c22136eed4b67d0ecc8f000c38f72d8aedd4e0786ecfd7383c",
+      "revision": "a21cc42d99de083b6895a37250d0e1befbedc6ca",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-souls-of-black-folk",
+    "title": "The Souls of Black Folk",
+    "author": "W. E. B. Du Bois",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Souls of Black Folk by W. E. B. Du Bois. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/w-e-b-du-bois/the-souls-of-black-folk",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Souls of Black Folk, by W. E. B. Du Bois. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Adriaen van der Spelt; Frans van Mieris; Anonymous; Zoey Leigh Peterson; David Grigg. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/w-e-b-du-bois_the-souls-of-black-folk/8d08a952173c081c5c73486f679e479701109992/src/epub/content.opf",
+      "sha256": "02b56b4b10e97766280a531513133398ff2bae2fddfe687f0b8bab23a0afdf41",
+      "revision": "8d08a952173c081c5c73486f679e479701109992",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "narrative-of-the-life-of-frederick-douglass",
+    "title": "Narrative of the Life of Frederick Douglass",
+    "author": "Frederick Douglass",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Narrative of the Life of Frederick Douglass by Frederick Douglass. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/frederick-douglass/narrative-of-the-life-of-frederick-douglass",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Narrative of the Life of Frederick Douglass, by Frederick Douglass. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Wm. Lloyd Garrison; Wendell Phillips; Unknown; Anonymous; David Widger; Mike Bennett; Vince Rice. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/frederick-douglass_narrative-of-the-life-of-frederick-douglass/0aa2e6434280bd6b7dc3a29f40863b77eb338110/src/epub/content.opf",
+      "sha256": "e47fdfd1191f0e8d3d39f5cf065776626a645bd074336bbd4a2c7e1213b29694",
+      "revision": "0aa2e6434280bd6b7dc3a29f40863b77eb338110",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "up-from-slavery",
+    "title": "Up from Slavery",
+    "author": "Booker T. Washington",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Up from Slavery by Booker T. Washington. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/booker-t-washington/up-from-slavery",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Up from Slavery, by Booker T. Washington. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Walter H. Page; William Sidney Mount; Internet Wiretap; Anonymous; Dan Muller; David Widger; Mike Bennett; Michael Atkinson. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/booker-t-washington_up-from-slavery/199eff4264acb3d0f97fccd55d8b9e2e4ebae794/src/epub/content.opf",
+      "sha256": "b01c6d91f91a81ee31fbd902b043384fdf0cd2a5bb510e8e8eb243f3fb9c96f9",
+      "revision": "199eff4264acb3d0f97fccd55d8b9e2e4ebae794",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-autobiography-of-an-ex-colored-man",
+    "title": "The Autobiography of an Ex-Colored Man",
+    "author": "James Weldon Johnson",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Autobiography of an Ex-Colored Man by James Weldon Johnson. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/james-weldon-johnson/the-autobiography-of-an-ex-colored-man",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Autobiography of an Ex-Colored Man, by James Weldon Johnson. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Georges Seurat; Sherman, French & Company; Suzanne Shell; Bradley Norton; David M. Gross; David Grigg. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/james-weldon-johnson_the-autobiography-of-an-ex-colored-man/d3d320f90faf2d9573ed65ce009335d89fc42cb8/src/epub/content.opf",
+      "sha256": "2ffbf6539148865b50429d2791f3df728c41dc2e5b8e727762bd52eef65dc9e3",
+      "revision": "d3d320f90faf2d9573ed65ce009335d89fc42cb8",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-marrow-of-tradition",
+    "title": "The Marrow of Tradition",
+    "author": "Charles W. Chesnutt",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Marrow of Tradition by Charles W. Chesnutt. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/charles-w-chesnutt/the-marrow-of-tradition",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Marrow of Tradition, by Charles W. Chesnutt. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Enoch Wood Perry; Suzanne Shell; Bill Walker; Distributed Proofreaders; Jacob Zaengle; Weijia Cheng. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/charles-w-chesnutt_the-marrow-of-tradition/451781b7ae29e85a00ae93b39d4b1b3ec9a14c3b/src/epub/content.opf",
+      "sha256": "eb5ebfa616bc4d73fef58dce2685f3b59769bdc39c42191dc3615f897a27f360",
+      "revision": "451781b7ae29e85a00ae93b39d4b1b3ec9a14c3b",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-conjure-woman",
+    "title": "The Conjure Woman",
+    "author": "Charles W. Chesnutt",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Conjure Woman by Charles W. Chesnutt. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/charles-w-chesnutt/the-conjure-woman",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Conjure Woman, by Charles W. Chesnutt. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Jean-François Millet; Suzanne Shell; Sjaani; Distributed Proofreaders; John M. Freiermuth; Stephanie P. Browner; Mitchell Jacobs; Robin Whittleton. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/charles-w-chesnutt_the-conjure-woman/c4ada85cea335fa5d73506f8bd5a4b6b83ab1579/src/epub/content.opf",
+      "sha256": "e073ffe3c4eb126945fc308b819819e01ecbafe65382145607d8b028a7a9682f",
+      "revision": "c4ada85cea335fa5d73506f8bd5a4b6b83ab1579",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "clotel",
+    "title": "Clotel",
+    "author": "William Wells Brown",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Clotel by William Wells Brown. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/william-wells-brown/clotel",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Clotel, by William Wells Brown. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Simon Maris; Project Gutenberg; David M. Gross; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/william-wells-brown_clotel/b2c800aa5b41b063471300f34ff7e9c3f8b47c87/src/epub/content.opf",
+      "sha256": "1d1463850edff8f3d8442c05614b11634bb14399c95c078ae8dd9f61b9d74c38",
+      "revision": "b2c800aa5b41b063471300f34ff7e9c3f8b47c87",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "there-is-confusion",
+    "title": "There Is Confusion",
+    "author": "Jessie Redmon Fauset",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read There Is Confusion by Jessie Redmon Fauset. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jessie-redmon-fauset/there-is-confusion",
+    "sourceName": "Standard Ebooks",
+    "attribution": "There Is Confusion, by Jessie Redmon Fauset. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Laura Wheeler Waring; Wikisource; Weijia Cheng; Vince Rice. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jessie-redmon-fauset_there-is-confusion/37fd355ae275e5f77e0bc85a7fe4930f9c7ef895/src/epub/content.opf",
+      "sha256": "bffdd776b8bbe7c101d68e06adce72bdf86aa30e23c200294305e42bb8e9cd35",
+      "revision": "37fd355ae275e5f77e0bc85a7fe4930f9c7ef895",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "banjo",
+    "title": "Banjo",
+    "author": "Claude McKay",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Banjo by Claude McKay. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/claude-mckay/banjo",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Banjo, by Claude McKay. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Aaron Douglas; Neal Caren; Weijia Cheng; Emma Sweeney. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/claude-mckay_banjo/9dc70cd7fa96da37fcdd9560801a95360857f3e1/src/epub/content.opf",
+      "sha256": "a52861726255ff91d68deb610b41f423fcf0f20dd27ca91ac9f772f2edf7a258",
+      "revision": "9dc70cd7fa96da37fcdd9560801a95360857f3e1",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "home-to-harlem",
+    "title": "Home to Harlem",
+    "author": "Claude McKay",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Home to Harlem by Claude McKay. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/claude-mckay/home-to-harlem",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Home to Harlem, by Claude McKay. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Aaron Douglas; Amardeep Singh; Weijia Cheng; Robin Whittleton. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/claude-mckay_home-to-harlem/611101e4a0f8306e2d56ddffe3c7a97249acdae4/src/epub/content.opf",
+      "sha256": "05c2d48c1d512c1975851a3af6baac4bcc3ce95621461a0d26b1d4e463245cc3",
+      "revision": "611101e4a0f8306e2d56ddffe3c7a97249acdae4",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "cane",
+    "title": "Cane",
+    "author": "Jean Toomer",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Cane by Jean Toomer. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jean-toomer/cane",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Cane, by Jean Toomer. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Waldo Frank; Carducius Plantagenet Ream; Tim Lindell; Robert Tonsing; Distributed Proofreaders; Zoey Leigh Peterson; Emma Sweeney. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jean-toomer_cane/fd777f54a6f784a53ccd374104f3c348dae01496/src/epub/content.opf",
+      "sha256": "144b2f9badcf8f8ff3e54823e3729e64243b16f1f4481bb5dea3148fd7133846",
+      "revision": "fd777f54a6f784a53ccd374104f3c348dae01496",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "quicksand",
+    "title": "Quicksand",
+    "author": "Nella Larsen",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Quicksand by Nella Larsen. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/nella-larsen/quicksand",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Quicksand, by Nella Larsen. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Christian Krohg; Tim Lindell; Distributed Proofreaders; Brendan Fattig; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/nella-larsen_quicksand/c2ea0ea212da7e94e64d8649ca652d727551d54b/src/epub/content.opf",
+      "sha256": "7e2d8315e18d4c82bf67395b4e2472061ea2c56178ad925f27f837ef9ecee7ec",
+      "revision": "c2ea0ea212da7e94e64d8649ca652d727551d54b",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Pride and Prejudice by Jane Austen. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Pride and Prejudice, by Jane Austen. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; R. W. Chapman; Edmund Blair Leighton; Greg Weeks; Jon Hurst; Mary Meehan; Distributed Proofreaders; Alex Cabal; Alina Pyzowski. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jane-austen_pride-and-prejudice/a77a2dbbc0d11a17d6c68c581f17e26a65bd8168/src/epub/content.opf",
+      "sha256": "d461c43bc1dd36419932a7b1394069cafaf3edc703d290530f85b3668c27e4a4",
+      "revision": "a77a2dbbc0d11a17d6c68c581f17e26a65bd8168",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "alices-adventures-in-wonderland",
+    "title": "Alice’s Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Alice’s Adventures in Wonderland by Lewis Carroll. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/lewis-carroll/alices-adventures-in-wonderland/john-tenniel",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Alice’s Adventures in Wonderland, by Lewis Carroll. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Ivan Ivanovich Shishkin; John Tenniel; Arthur DiBianca; David Widger; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/lewis-carroll_alices-adventures-in-wonderland_john-tenniel/9e5eb58995d9fd2f609363d14786d8b0166bbbb9/src/epub/content.opf",
+      "sha256": "9ad8e625130ac1efd5bc5bba2170330cb559e51bb75669cc2acbf12621e80ead",
+      "revision": "9e5eb58995d9fd2f609363d14786d8b0166bbbb9",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "frankenstein",
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Frankenstein by Mary Shelley. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/mary-shelley/frankenstein",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Frankenstein, by Mary Shelley. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Percy Bysshe Shelley; Giuseppe Arcimboldo; Greg Weeks; Mary Meehan; Distributed Proofreaders; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/mary-shelley_frankenstein/abfa474c5e1df00ae8458ed8495b83e7f8b795cc/src/epub/content.opf",
+      "sha256": "01b21abc88aafded28fcd89800e8fec01395a5e8f32d35094c7fd0f2e9b5750b",
+      "revision": "abfa474c5e1df00ae8458ed8495b83e7f8b795cc",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
   }
 ]
