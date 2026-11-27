@@ -39,7 +39,7 @@ function figures(text: string) {
   }).sort();
 }
 
-export function reviewTranslation(source: TranslationSegment[], targets: TranslationText[], glossary: TranslationTerm[] = []): TranslationReport {
+export function reviewTranslation(source: TranslationSegment[], targets: TranslationText[], glossary: TranslationTerm[] = [], language = 'Tigrinya'): TranslationReport {
   const issues: TranslationIssue[] = [], sourceIds = new Set(source.map(segment => segment.id));
   const translated = new Map<string, string>(), seen = new Map<string, TranslationSegment>();
   const add = (segmentId: string | null, code: string, severity: TranslationIssue['severity'], message: string) => issues.push({ segmentId, code, severity, message });
@@ -51,13 +51,13 @@ export function reviewTranslation(source: TranslationSegment[], targets: Transla
   let filled = 0;
   for (const segment of source) {
     const target = normalize(translated.get(segment.id) || ''), comparison = comparable(target), sourceText = comparable(segment.text);
-    if (!comparison) { add(segment.id, 'missing', 'blocker', 'Add the Tigrinya translation for this paragraph.'); continue; }
+    if (!comparison) { add(segment.id, 'missing', 'blocker', `This ${language} translation is missing.`); continue; }
     filled++;
     if (/\uFFFD|\u0000/.test(target)) add(segment.id, 'damaged-text', 'blocker', 'The text contains a replacement character or invalid control character.');
-    if (sourceText.length > 12 && comparison === sourceText) add(segment.id, 'unchanged', 'blocker', 'This paragraph is still the English source.');
+    if (sourceText.length > 12 && comparison === sourceText) add(segment.id, 'unchanged', 'blocker', 'This paragraph still matches the original source.');
     const targetLetters = letters(target), sourceLetters = letters(segment.text);
     const ethiopicLetters = targetLetters.filter(char => /\p{Script=Ethiopic}/u.test(char)).length;
-    if (targetLetters.length > 8 && ethiopicLetters / targetLetters.length < .5) add(segment.id, 'script', 'warning', 'Most letters are not Ethiopic. Check for untranslated English or a pasted wrong language. Script alone cannot identify Tigrinya.');
+    if (['Tigrinya', 'Amharic'].includes(language) && targetLetters.length > 8 && ethiopicLetters / targetLetters.length < .5) add(segment.id, 'script', 'warning', `Most letters are not Ethiopic. Check for untranslated text or a pasted wrong language. Script alone cannot identify ${language}.`);
     if (sourceLetters.length >= 30 && (targetLetters.length < sourceLetters.length * .2 || targetLetters.length > sourceLetters.length * 4)) add(segment.id, 'length', 'warning', 'This paragraph is unusually short or long compared with the source. Check for missing or extra content.');
     if (JSON.stringify(figures(segment.text)) !== JSON.stringify(figures(target))) add(segment.id, 'figures', 'warning', 'Numeric figures differ. Check amounts, dates and quantities; numbers written as words are not checked.');
     const currencies = (value: string) => (value.match(/\p{Sc}/gu) || []).sort().join('');

@@ -2,6 +2,9 @@
 const nextConfig = {
   // Keep the WASM decoder's optional worker loader out of the server bundler.
   serverExternalPackages: ['mpg123-decoder'],
+  outputFileTracingIncludes: {
+    '/api/admin/translations': ['./public/fonts/NotoSansEthiopic.ttf', './public/fonts/DMSans.ttf'],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: [

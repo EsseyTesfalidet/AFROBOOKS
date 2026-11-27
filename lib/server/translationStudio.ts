@@ -12,7 +12,7 @@ import { WatchError } from './watchErrors';
 import type { z } from 'zod';
 
 export function translationAuthor(actor: AuthenticatedRequestUser) {
-  if (!['seller', 'both', 'admin'].includes(actor.role)) throw new WatchError(403, 'An author account is required.');
+  if (actor.role !== 'admin') throw new WatchError(403, 'Administrator access is required for translations.');
 }
 export function translationAccount(actor: AuthenticatedRequestUser, expectedUid: string) {
   if (actor.uid !== expectedUid) throw new WatchError(409, 'Your account changed. Reopen this draft before continuing.');

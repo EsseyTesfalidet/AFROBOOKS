@@ -12,11 +12,13 @@ import {
   Settings,
   Clapperboard,
   Headphones,
+  Languages,
 } from 'lucide-react';
 
 export const ADMIN_NAV = [
   { group: 'Workspace', label: 'Overview', href: '/admin', icon: LayoutDashboard },
   { group: 'Workspace', label: 'Books', href: '/admin/books', icon: BookOpen },
+  { group: 'Workspace', label: 'Translations', href: '/admin/translations', icon: Languages },
   { group: 'Workspace', label: 'Videos', href: '/admin/videos', icon: Clapperboard },
   { group: 'Workspace', label: 'Audio', href: '/admin/audio', icon: Headphones },
   { group: 'Workspace', label: 'People', href: '/admin/users', icon: Users },

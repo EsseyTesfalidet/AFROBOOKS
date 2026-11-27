@@ -14,7 +14,7 @@ test('private drafts enforce roles, ownership and version locks; Gemini is gated
       return result;
     },
   };
-  for (const [uid, role] of [['alice', 'admin'], ['bob', 'both'], ['reader', 'buyer']]) states.set('users/' + uid, { role, status: 'active' });
+  for (const [uid, role] of [['alice', 'admin'], ['bob', 'admin'], ['reader', 'buyer']]) states.set('users/' + uid, { role, status: 'active' });
   const fixture = {
     getAdminDb: async () => db,
     getAdminAuth: async () => ({ verifyIdToken: async token => { if (!['alice', 'bob', 'reader'].includes(token)) throw Error('invalid'); return { uid: token }; } }),
@@ -61,7 +61,7 @@ test('private drafts enforce roles, ownership and version locks; Gemini is gated
   env.TRANSLATION_AI_ENABLED = 'true'; env.TRANSLATION_GEMINI_API_KEY = 'fixture-secret';
   assert.equal((await post('alice', reviewBody, '?action=review')).status, 403, 'paid-tier acknowledgement is required');
   env.TRANSLATION_GEMINI_PAID_TIER = 'true';
-  assert.equal((await post('bob', { ...reviewBody, expectedUid: 'bob' }, '?action=review')).status, 403);
+  assert.equal((await post('bob', { ...reviewBody, expectedUid: 'bob' }, '?action=review')).status, 409);
   assert.equal((await post('alice', { ...reviewBody, consent: false }, '?action=review')).status, 400);
   let release; slow = new Promise(resolve => { release = resolve; });
   const first = post('alice', reviewBody, '?action=review');
@@ -82,7 +82,7 @@ test('private drafts enforce roles, ownership and version locks; Gemini is gated
   const reserved = states.get(dayKey).reserved; assert.ok(reserved > 0); responseMode = 'ok'; assert.equal((await post('alice', secondReview, '?action=review')).status, 200); assert.ok(states.get(dayKey).reserved > reserved, 'failed request reservations remain counted');
   assert.equal([...states.keys()].some(key => /^(books|orders|library)\//.test(key)), false, 'draft review cannot publish or create purchases');
   const edition = { sourceId: input.sourceId, expectedUid: 'alice', expectedVersion: 2, title: 'ዓናንሲ', translatorName: 'Reviewed translator', reviewedByFluentReader: true };
-  assert.equal((await post('bob', { ...edition, expectedUid: 'bob' }, '?action=edition')).status, 403);
+  assert.equal((await post('bob', { ...edition, expectedUid: 'bob' }, '?action=edition')).status, 409);
   assert.equal((await post('alice', { ...edition, reviewedByFluentReader: false }, '?action=edition')).status, 400);
   assert.equal((await post('alice', { ...edition, expectedVersion: 1 }, '?action=edition')).status, 409);
   const created = await post('alice', edition, '?action=edition'); assert.equal(created.status, 200);

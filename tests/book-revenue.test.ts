@@ -23,3 +23,11 @@ test('only a valid private ownership record establishes platform translation rev
   assert.deepEqual(platformTranslationRevenue(policy, 'admin'), policy);
   for (const change of [{ ownerUid: 'other' }, { sourceId: 'any-tigrinya-book' }, { sourceHash: 'invalid' }, { draftVersion: 0 }, { recipient: 'author' }, { kind: 'book' }]) assert.throws(() => platformTranslationRevenue({ ...policy, ...change }, 'admin'));
 });
+
+test('admin editions support more free sources and languages without bypassing territorial rights', () => {
+  const policy = { version: 2, recipient: 'platform', kind: 'translation', ownerUid: 'admin', sourceId: 'a-very-tall-man', sourceHash: 'b'.repeat(64), draftVersion: 3, language: 'ti', rightsScope: 'worldwide', rightsApprovedBy: 'admin', rightsEvidence: '' };
+  assert.deepEqual(platformTranslationRevenue(policy, 'admin'), policy);
+  assert.equal(platformTranslationRevenue({ ...policy, language: 'fr' }, 'admin')?.language, 'fr');
+  for (const change of [{ language: 'unknown' }, { rightsScope: 'US' }, { rightsApprovedBy: 'reader' }, { ownerUid: 'reader' }, { sourceId: 'the-time-machine' }]) assert.throws(() => platformTranslationRevenue({ ...policy, ...change }, 'admin'));
+  assert.equal(platformTranslationRevenue({ ...policy, sourceId: 'the-time-machine', rightsEvidence: 'Verified public-domain assessment covering this exact source text, edition and all territories where this edition is offered for sale.' }, 'admin')?.recipient, 'platform');
+});

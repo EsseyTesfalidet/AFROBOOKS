@@ -275,6 +275,13 @@ export async function deleteUserRecords(adminDb: Firestore, adminAuth: Auth, uid
   await adminDb.recursiveDelete(adminDb.doc(`freeLibrary/${uid}`));
   await adminDb.recursiveDelete(adminDb.doc(`translationDrafts/${uid}`));
   await adminDb.recursiveDelete(adminDb.doc(`translationReviews/${uid}`));
+  const translations = await adminDb.collection('adminTranslationProjects').where('ownerUid', '==', uid).get();
+  if (translations.docs.length) {
+    const bucket = await (await import('@/lib/firebase/admin')).getAdminBucket();
+    const [translationAssets] = await bucket.getFiles({ prefix: `admin-translations/${uid}/` });
+    for (const asset of translationAssets) await asset.delete({ ignoreNotFound: true });
+    for (const translation of translations.docs) await adminDb.recursiveDelete(translation.ref);
+  }
   await userRef.delete();
 
   try {

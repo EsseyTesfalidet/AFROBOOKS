@@ -46,6 +46,7 @@ test('only reviewed CC BY pilot stories are selectable; workspace is author-only
   assert.ok(TRANSLATION_TITLES.every(title => title.language === 'English' && title.regions.length === 0 && title.license === 'CC BY 3.0'));
   assert.equal(accountPageAccess('/translation-studio', undefined, null), 'login');
   assert.equal(accountPageAccess('/translation-studio', 'one', { uid: 'one', role: 'buyer', status: 'active' }), 'denied');
-  for (const role of ['seller', 'both', 'admin']) assert.equal(accountPageAccess('/translation-studio', 'one', { uid: 'one', role, status: 'active' }), 'allow');
+  for (const role of ['seller', 'both']) for (const path of ['/translation-studio', '/admin/translations']) assert.equal(accountPageAccess(path, 'one', { uid: 'one', role, status: 'active' }), 'denied');
+  assert.equal(accountPageAccess('/admin/translations', 'one', { uid: 'one', role: 'admin', status: 'active' }), 'allow');
   assert.equal(draftInput.safeParse({ sourceId: 'one', sourceHash: 'a'.repeat(64), expectedUid: 'alice', expectedVersion: 0, targets: [{ id: 'one', text: 'a'.repeat(4001) }], glossary: [] }).success, false);
 });
