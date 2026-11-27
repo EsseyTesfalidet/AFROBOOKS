@@ -12,7 +12,8 @@ export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const OUTPUT_TOKENS = 4096;
 // Microdollars, at standard $0.30 input / $2.50 output per million tokens.
 // Conservative reservations are never released, including failed requests.
-const DAILY_LIMIT = 250_000, MONTHLY_LIMIT = 5_000_000, REQUEST_LIMIT = 100_000;
+export const TRANSLATION_BUDGET = { daily: 250_000, monthly: 5_000_000, request: 100_000 } as const;
+const { daily: DAILY_LIMIT, monthly: MONTHLY_LIMIT, request: REQUEST_LIMIT } = TRANSLATION_BUDGET;
 export function geminiAvailability(actor: AuthenticatedRequestUser) {
   if (actor.role !== 'admin') return { aiAvailable: false, aiReason: 'Gemini meaning review is available to the platform administrator during this pilot.' };
   const enabled = process.env.TRANSLATION_AI_ENABLED === 'true' && !!process.env.TRANSLATION_GEMINI_API_KEY && process.env.TRANSLATION_GEMINI_PAID_TIER === 'true';
