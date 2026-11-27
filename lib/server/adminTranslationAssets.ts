@@ -50,7 +50,7 @@ export async function generateAdminCover(context: TranslationContext, actor: Aut
   const date = new Date().toISOString(), day = db.doc(`translationUsage/day-${date.slice(0, 10)}`), month = db.doc(`translationUsage/month-${date.slice(0, 7)}`);
   const lease = randomUUID(), request = ref.collection('requests').doc(lease), reservation = 100000;
   await db.runTransaction(async tx => {
-    const [current, daily, monthly] = await Promise.all([tx.get(ref), tx.get(day), tx.get(month)]);
+    const [current, daily, monthly] = await tx.getAll(ref, day, month);
     if (!current.exists || current.data()!.assetLeaseUntil > Date.now()) throw new WatchError(409, 'A cover operation is already running. Reload after it finishes.');
     const d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
     if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw new WatchError(429, 'The cover needs a $0.10 budget reservation. Your text is saved; resume when the budget is available.');
@@ -65,7 +65,7 @@ export async function generateAdminCover(context: TranslationContext, actor: Aut
     const cover = await composeTranslationCover(art, context.project.title, source.title.author);
     for (const [location, bytes] of [[artPath, art], [coverPath, cover]] as const) await bucket.file(location).save(bytes, { resumable: false, contentType: 'image/jpeg', metadata: { cacheControl: 'private, no-store' } });
     await db.runTransaction(async tx => {
-      const [current, daily, monthly, hold] = await Promise.all([tx.get(ref), tx.get(day), tx.get(month), tx.get(request)]);
+      const [current, daily, monthly, hold] = await tx.getAll(ref, day, month, request);
       const data = current.data();
       if (!data || data.assetLease !== lease || hold.data()?.status !== 'running') throw Error('Cover reservation changed');
       const used = Math.min(reservation, generated.cost);

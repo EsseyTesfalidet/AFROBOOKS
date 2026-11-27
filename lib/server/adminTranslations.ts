@@ -95,7 +95,7 @@ export async function generateAdminTranslation(context: Context, actor: Authenti
   if (reservation > TRANSLATION_BUDGET.request) throw new WatchError(422, 'This section exceeds the generation cost limit.');
   const { day, month } = budgetRefs(db), lease = randomUUID(), call = ref.collection('requests').doc(lease);
   await db.runTransaction(async tx => {
-    const [current, daily, monthly] = await Promise.all([tx.get(ref), tx.get(day), tx.get(month)]);
+    const [current, daily, monthly] = await tx.getAll(ref, day, month);
     const old = current.data();
     if ((old?.cursor || 0) !== expectedCursor) throw new WatchError(409, 'Another tab has advanced this translation. Reload to continue.');
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'Gemini is already translating this section. Wait for it to finish.');
@@ -111,7 +111,7 @@ export async function generateAdminTranslation(context: Context, actor: Authenti
   try {
     const result = await generateTranslationPart(body, part);
     await db.runTransaction(async tx => {
-      const [current, request, daily, monthly] = await Promise.all([tx.get(ref), tx.get(call), tx.get(day), tx.get(month)]);
+      const [current, request, daily, monthly] = await tx.getAll(ref, call, day, month);
       const old = current.data();
       if (!old || old.lease !== lease || old.cursor !== expectedCursor || request.data()?.status !== 'running') throw Error('Generation reservation changed');
       const used = result.measuredCost !== null && result.measuredCost <= reservation ? result.measuredCost : reservation;
@@ -139,7 +139,7 @@ export async function saveAdminChapter(context: Context, input: { chapter: numbe
   if (Buffer.byteLength(input.text, 'utf8') > 600000) throw new WatchError(413, 'This chapter is too large.');
   const ref = context.ref.collection('chapters').doc(String(input.chapter));
   await context.db.runTransaction(async tx => {
-    const [saved, project] = await Promise.all([tx.get(ref), tx.get(context.ref)]);
+    const [saved, project] = await tx.getAll(ref, context.ref);
     if (!project.exists || (saved.data()?.version || 0) !== input.expectedVersion) throw new WatchError(409, 'This chapter changed in another tab. Reload before saving.');
     tx.set(ref, { title: input.title, text: input.text, version: input.expectedVersion + 1, updatedAt: Date.now() });
     tx.update(context.ref, { reviewedChapters: project.data()!.reviewedChapters.filter((index: number) => index !== input.chapter), version: project.data()!.version + 1, updatedAt: Date.now() });
@@ -149,7 +149,7 @@ export async function reviewAdminChapter(context: Context, input: { chapter: num
   const chapter = await adminTranslationChapter(context, input.chapter);
   if (!chapter.ready || chapter.report.blockers) throw new WatchError(422, 'Finish and check this chapter before marking it reviewed.');
   await context.db.runTransaction(async tx => {
-    const [saved, project] = await Promise.all([tx.get(context.ref.collection('chapters').doc(String(input.chapter))), tx.get(context.ref)]);
+    const [saved, project] = await tx.getAll(context.ref.collection('chapters').doc(String(input.chapter)), context.ref);
     if (!project.exists || (saved.data()?.version || 0) !== input.expectedVersion) throw new WatchError(409, 'The chapter changed. Reload it before reviewing.');
     tx.update(context.ref, { reviewedChapters: [...new Set([...project.data()!.reviewedChapters, input.chapter])], version: project.data()!.version + 1, updatedAt: Date.now() });
   });
@@ -185,7 +185,8 @@ export async function publishAdminTranslation(context: Context, actor: Authentic
   await bucket.file(coverPath).save(cover, { resumable: false, contentType: 'image/jpeg', metadata: { cacheControl: 'public, max-age=31536000, immutable', metadata: { firebaseStorageDownloadTokens: token } } });
   const coverUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(coverPath)}?alt=media&token=${token}`;
   try { return await db.runTransaction(async tx => {
-    const [project, existing, policy, deletion, oldChapters] = await Promise.all([tx.get(ref), tx.get(bookRef), tx.get(policyRef), tx.get(db.doc(`bookDeletions/${bookId}`)), tx.get(bookRef.collection('chapters'))]);
+    const [project, existing, policy, deletion] = await tx.getAll(ref, bookRef, policyRef, db.doc(`bookDeletions/${bookId}`));
+    const oldChapters = await tx.get(bookRef.collection('chapters'));
     const data = project.data();
     if (!data || data.version !== input.expectedVersion || data.cursor !== data.totalParts || data.sourceHash !== source.sourceHash || data.reviewedChapters.length !== source.chapters.length) throw new WatchError(409, 'The translation changed. Reload and review it before publishing.');
     if (deletion.exists) throw new WatchError(409, 'This edition was deleted. It cannot be silently recreated.');

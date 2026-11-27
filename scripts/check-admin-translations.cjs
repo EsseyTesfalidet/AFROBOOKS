@@ -33,11 +33,12 @@ async function main() {
   // Never change an already published edition or re-review on an operator's behalf.
   if (context.project?.bookId) { console.log(JSON.stringify({ sample: 'already-published', changed: false })); return; }
   stage = 'text-generation';
+  console.log(JSON.stringify({ samplePhase: stage, savedSections: context.project?.cursor || 0, totalSections: context.source.parts.length }));
   while ((context.project?.cursor || 0) < context.source.parts.length) {
     await api.generateAdminTranslation(context, actor, context.project?.cursor || 0);
     context = await api.translationContext(actor, selection, 'US');
   }
-  stage = 'cover-generation'; await api.generateAdminCover(context, actor);
+  stage = 'cover-generation'; console.log(JSON.stringify({ samplePhase: stage })); await api.generateAdminCover(context, actor);
   context = await api.translationContext(actor, selection, 'US');
   stage = 'price-research'; await api.researchTranslationPrice(context);
   context = await api.translationContext(actor, selection, 'US');
@@ -45,4 +46,4 @@ async function main() {
   const workspace = await api.adminTranslationWorkspace(context, actor);
   console.log(JSON.stringify({ sample: 'private-draft-ready', original: context.source.title.title, targetLanguage: context.language.name, generatedSections: context.project.cursor, chapterCount: context.project.chapterCount, coverReady: !!cover.url, pricingMethod: context.project.priceResearch.method, suggestedPriceUsd: context.project.priceResearch.suggestedPrice / 100, aiUsageAndReservationsUsd: context.project.budgetUsedUsd, budgetRemainingUsd: workspace.budget.dailyRemaining, humanReviewRequired: true, published: false, chargesOrTransfersCreated: false }));
 }
-main().catch(error => { console.error(JSON.stringify({ check: 'not-completed', stage, errorType: error?.name || 'Unknown', status: Number.isInteger(error?.status) ? error.status : undefined, secretsOrDraftTextLogged: false })); process.exitCode = 1; });
+main().catch(error => { console.error(JSON.stringify({ check: 'not-completed', stage, errorType: error?.name || 'Unknown', status: Number.isInteger(error?.status) ? error.status : undefined, databaseCode: Number.isInteger(error?.code) ? error.code : undefined, secretsOrDraftTextLogged: false })); process.exitCode = 1; });

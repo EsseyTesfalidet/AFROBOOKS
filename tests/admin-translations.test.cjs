@@ -17,7 +17,7 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
     doc(key) { return { key, id: key.split('/').at(-1), get: async () => snap(key), collection: name => collection(key + '/' + name) }; }, collection,
     async runTransaction(fn) {
       const writes = [];
-      const result = await fn({ get: ref => ref.get(), set: (ref, value, options) => writes.push({ key: ref.key, value, merge: options?.merge }), update: (ref, value) => writes.push({ key: ref.key, value, merge: true }), create: (ref, value) => { assert.equal(states.has(ref.key), false); writes.push({ key: ref.key, value }); }, delete: ref => writes.push({ key: ref.key, remove: true }) });
+      const result = await fn({ get: ref => ref.get(), getAll: (...refs) => Promise.all(refs.map(ref => ref.get())), set: (ref, value, options) => writes.push({ key: ref.key, value, merge: options?.merge }), update: (ref, value) => writes.push({ key: ref.key, value, merge: true }), create: (ref, value) => { assert.equal(states.has(ref.key), false); writes.push({ key: ref.key, value }); }, delete: ref => writes.push({ key: ref.key, remove: true }) });
       for (const write of writes) { if (write.remove) states.delete(write.key); else states.set(write.key, write.merge ? { ...states.get(write.key), ...write.value } : write.value); }
       return result;
     },
