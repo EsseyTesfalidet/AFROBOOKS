@@ -12,7 +12,10 @@ async function main() {
     export {generateAdminCover,researchTranslationPrice,adminCoverPreview} from './lib/server/adminTranslationAssets';
   ` }, plugins: [{ name: 'server-only', setup(builder) { builder.onResolve({ filter: /^server-only$/ }, () => ({ path: 'stub', namespace: 'stub' })); builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export {};' })); } }] });
   const loaded = { exports: {} };
-  vm.runInNewContext(bundle.outputFiles[0].text, { module: loaded, exports: loaded.exports, require: createRequire(path.resolve('package.json')), process, console, Buffer, fetch, AbortSignal, URL, URLSearchParams, setTimeout, clearTimeout });
+  // Firebase checks native Promise/Date instances. Execute trusted repository
+  // code in this realm, just like the deployed route, rather than a separate VM.
+  const evaluate = vm.runInThisContext(`(function(module,exports,require){${bundle.outputFiles[0].text}\n})`, { filename: 'admin-translation-operator-check.cjs' });
+  evaluate(loaded, loaded.exports, createRequire(path.resolve('package.json')));
   const api = loaded.exports, db = await api.getAdminDb();
   if (db.projectId !== 'campusconnect-fecb1') throw Error('Unexpected project');
   if (!process.argv.includes('--prepare-sample')) {
