@@ -1,6 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { accountReadiness, type ConnectedAccount } from './accountReadiness';
 import { isSettledRefund, isSettledReversal } from './refundSettlement';
+import { isPlatformRevenueOrder } from './orderRevenue';
 
 export interface RoyaltyTransfer {
   id: string; amount: number; currency: string; destination: string | { id: string } | null;
@@ -53,7 +54,7 @@ export async function reconcileAuthor(db: Firestore, sellerId: string, gateway: 
   let earned = 0;
   let reserved = 0;
   let reason = '';
-  for (const order of orders.docs) {
+  for (const order of orders.docs.filter(o => !isPlatformRevenueOrder(o.data()))) {
     const data = order.data();
     if (isSettledRefund(data)) continue;
     if (['refunded', 'disputed', 'needs_review'].includes(data.status)) { reason = 'payment_review'; break; }
@@ -142,7 +143,7 @@ function matchesTransfer(transfer: RoyaltyTransfer, payout: Record<string, unkno
 export async function payAuthorOrder(db: Firestore, orderId: string, gateway: RoyaltyGateway, now = Date.now()) {
   const orderRef = db.doc(`orders/${orderId}`);
   const order = (await orderRef.get()).data();
-  if (!order || order.status !== 'completed' || !validAmount(order.sellerEarnings) || order.sellerEarnings === 0) return 'skipped';
+  if (!order || isPlatformRevenueOrder(order) || order.status !== 'completed' || !validAmount(order.sellerEarnings) || order.sellerEarnings === 0) return 'skipped';
   if (order.chargeRouting === 'destination') return 'skipped';
   const sellerRef = db.doc(`sellers/${order.sellerId}`);
   const seller = (await sellerRef.get()).data();

@@ -1,6 +1,6 @@
 'use client';
 
-import { authenticatedPost } from '@/lib/firebase/request';
+import { authenticatedGet, authenticatedPost } from '@/lib/firebase/request';
 
 import { Suspense, useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -96,6 +96,7 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
   const savedBookId = useRef<string | null>(null);
   const [draftBookId, setDraftBookId] = useState<string | null>(null);
   const [editingBook, setEditingBook] = useState(false);
+  const [platformOwned, setPlatformOwned] = useState(false);
   const [editLoading, setEditLoading] = useState(true);
   const [editorDraft, setEditorDraft] = useState<PublicationDraft['editorDraft']>(null);
   const [retry, setRetry] = useState(0);
@@ -141,13 +142,16 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
     if (!editId) { setEditLoading(false); return; }
     if (savedBookId.current) return;
     let active = true;
-    Promise.all([getDoc(doc(db, 'books', editId)), getDocs(collection(db, 'books', editId, 'chapters'))]).then(([snapshot, items]) => {
+    Promise.all([getDoc(doc(db, 'books', editId)), getDocs(collection(db, 'books', editId, 'chapters')),
+      userProfile.role === 'admin' ? authenticatedGet<{ recipient: string }>(`/api/translations?view=edition&id=${encodeURIComponent(editId)}`) : Promise.resolve({ recipient: 'author' }),
+    ]).then(([snapshot, items, revenue]) => {
       if (!active) return;
       const book = snapshot.data();
       if (!book || book.sellerId !== userProfile.uid) throw new Error('This book is not in your listings.');
       savedBookId.current = editId;
       setDraftBookId(editId);
       setEditingBook(true);
+      setPlatformOwned(revenue.recipient === 'platform');
       setTitle(book.title ?? ''); setAuthorName(book.authorName ?? ''); setDescription(book.description ?? '');
       setPublicationType(book.publicationType === 'magazine' ? 'magazine' : book.publicationType === 'short_story' ? 'short_story' : 'book'); setIssueLabel(book.issueLabel ?? '');
       setContentFormat(book.contentFormat === 'pdf' ? 'pdf' : 'text'); setPdfPageCount(book.pdfPageCount ?? 0);
@@ -159,7 +163,7 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
     }).catch(error => { if (active) setPublishError(error.message ?? 'Unable to load this book.'); })
       .finally(() => { if (active) setEditLoading(false); });
     return () => { active = false; };
-  }, [userProfile?.uid, editId, retry]);
+  }, [userProfile?.uid, userProfile?.role, editId, retry]);
 
   useEffect(() => {
     if (!userProfile?.uid) {
@@ -181,7 +185,7 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
     };
   }, [userProfile?.uid, retry]);
 
-  const earnings = directSaleFee === null ? null : calculateEarnings(Number.isSafeInteger(price) && price >= 0 ? price : 0, directSaleFee);
+  const earnings = directSaleFee === null ? null : calculateEarnings(Number.isSafeInteger(price) && price >= 0 ? price : 0, platformOwned ? 0 : directSaleFee);
 
   function nextStep() { if (step < 4) setStep(step + 1); }
   function prevStep() {
@@ -267,9 +271,9 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
       await localDraft.flush({ ...draftValue, savedBookId: bookRef.id }).catch(() => {});
       await setDoc(bookRef, {
         sellerId: userProfile.uid,
-        sellerName: `${userProfile.firstName} ${userProfile.lastName}`,
-        sellerHandle: userProfile.username,
-        sellerVerified: seller?.isVerified ?? false,
+        sellerName: platformOwned ? 'AfroNarra' : `${userProfile.firstName} ${userProfile.lastName}`,
+        sellerHandle: platformOwned ? 'afronarra' : userProfile.username,
+        sellerVerified: platformOwned || (seller?.isVerified ?? false),
         title,
         authorName,
         publicationType,
@@ -399,7 +403,7 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
   ];
   const idVerified = seller?.verificationStatus?.idVerified ?? false;
   const booksRemainingBeforeVerification = getRemainingGraceBooksBeforeIdVerification(publishedBooksCount);
-  const requiresIdVerificationForPublishingNow = requiresSellerIdVerificationForPublishing(
+  const requiresIdVerificationForPublishingNow = !(platformOwned && userProfile?.role === 'admin') && requiresSellerIdVerificationForPublishing(
     publishedBooksCount,
     idVerified
   );
@@ -730,7 +734,7 @@ function PublishWorkspace({ editId, resetDraft }: { editId: string | null; reset
             {step === 3 && (
               <div className="space-y-5">
                 {directSaleFee !== null
-                  ? <BookPricing price={price} directSaleFee={directSaleFee} wordCount={chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0)} genre={genre} audience={ageGroup} publicationType={publicationType} onPriceChange={setPrice} onValidityChange={setPricingValid} />
+                  ? <BookPricing price={price} directSaleFee={directSaleFee} platformOwned={platformOwned} wordCount={chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0)} genre={genre} audience={ageGroup} publicationType={publicationType} onPriceChange={setPrice} onValidityChange={setPricingValid} />
                   : <p role={pricingError ? 'alert' : 'status'} className="text-sm text-[#aaa]">{pricingError || 'Loading pricing…'}</p>}
 
                 {contentFormat !== 'pdf' && <ChapterPreviewSummary chapters={chapters} />}

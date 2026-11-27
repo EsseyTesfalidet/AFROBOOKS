@@ -1,6 +1,7 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type Stripe from 'stripe';
 import { accountReadiness } from '@/functions/src/stripe/accountReadiness';
+import { isPlatformRevenueOrder } from '@/functions/src/stripe/orderRevenue';
 
 /** Resolve only fully refunded, untransferred royalties. Does not move Stripe funds. */
 export async function settleUnpaidRefunds(db: Firestore, stripe: Stripe, sellerId: string) {
@@ -13,8 +14,9 @@ export async function settleUnpaidRefunds(db: Firestore, stripe: Stripe, sellerI
     const seller = sellerSnap.data();
     if (!seller?.stripeAccountId || seller.payoutHoldReason !== 'payment_review' || !payouts.empty) return false;
     // Payout reservations, disputes, partial refunds and legacy states remain held.
-    if (orders.docs.some(o => !['completed', 'refunded', 'failed'].includes(o.data().status))) return false;
-    const refunded = orders.docs.filter(o => o.data().status === 'refunded');
+    const authorOrders = orders.docs.filter(o => !isPlatformRevenueOrder(o.data()));
+    if (authorOrders.some(o => !['completed', 'refunded', 'failed'].includes(o.data().status))) return false;
+    const refunded = authorOrders.filter(o => o.data().status === 'refunded');
     if (!refunded.length || refunded.some(o => o.data().refundStatus !== 'full')) return false;
     const account = await stripe.accounts.retrieve(seller.stripeAccountId);
     const readiness = accountReadiness(account);
@@ -24,7 +26,7 @@ export async function settleUnpaidRefunds(db: Firestore, stripe: Stripe, sellerI
     for await (const transfer of stripe.transfers.list({ destination: account.id, limit: 100 })) {
       if (transfer) return false;
     }
-    const completed = orders.docs.filter(o => o.data().status === 'completed');
+    const completed = authorOrders.filter(o => o.data().status === 'completed');
     const paymentIds = [...new Set([...refunded, ...completed].map(o => o.data().stripePaymentIntentId as string))];
     for (const paymentId of paymentIds) {
       if (!paymentId) return false;

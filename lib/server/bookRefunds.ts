@@ -2,6 +2,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type Stripe from 'stripe';
 import { isSettledRefund } from '@/functions/src/stripe/refundSettlement';
 import { reconcileAuthorSettlement } from './reconcileAuthorSettlement';
+import { isPlatformRevenueOrder } from '@/functions/src/stripe/orderRevenue';
 
 /** Synchronize existing refunds only. Never refund a payment or reverse a transfer. */
 export async function reconcileBookRefunds(db: Firestore, stripe: Stripe, paymentId: string, options: { skipSettlement?: boolean } = {}) {
@@ -34,7 +35,7 @@ export async function reconcileBookRefunds(db: Firestore, stripe: Stripe, paymen
       ? tx.get(db.collection('orders').where('buyerId', '==', entry.data()!.userId)) : Promise.resolve(null)));
     const locks = await Promise.all(orders.docs.map(o => !o.data().giftId && o.data().bookCheckoutId
       ? tx.get(db.doc(`bookPurchaseLocks/${o.data().buyerId}_${o.data().bookId}`)) : Promise.resolve(null)));
-    const sellerIds = [...new Set(orders.docs.map(o => o.data().sellerId as string))];
+    const sellerIds = [...new Set(orders.docs.filter(o => !isPlatformRevenueOrder(o.data())).map(o => o.data().sellerId as string))];
     const sellers = await Promise.all(sellerIds.map(id => tx.get(db.doc(`sellers/${id}`))));
     const now = new Date();
     for (const [i, doc] of orders.docs.entries()) {
@@ -81,7 +82,7 @@ export async function reconcileBookRefunds(db: Firestore, stripe: Stripe, paymen
   });
   if (result.status === 'full' && !options.skipSettlement) {
     const orders = await db.collection('orders').where('stripePaymentIntentId', '==', paymentId).get();
-    for (const sellerId of new Set(orders.docs.map(o => o.data().sellerId as string))) await reconcileAuthorSettlement(db, stripe, sellerId);
+    for (const sellerId of new Set(orders.docs.filter(o => !isPlatformRevenueOrder(o.data())).map(o => o.data().sellerId as string))) await reconcileAuthorSettlement(db, stripe, sellerId);
   }
   return result;
 }

@@ -4,16 +4,18 @@ import { requiresManualCopyrightReview } from '@/lib/utils/copyright';
 import { countsTowardSellerVerificationBookLimit, requiresSellerIdVerificationForPublishing } from '@/lib/sellerVerification';
 import { validatePublicationDetails } from '@/lib/utils/publication';
 import { minimumPublicationPrice } from '@/lib/utils/fees';
+import { platformTranslationRevenue } from '@/lib/stripe/bookRevenue';
 
-export async function publishBook(db: Firestore, bookId: string, sellerId: string) {
+export async function publishBook(db: Firestore, bookId: string, sellerId: string, administrator = false) {
   return db.runTransaction(async (tx) => {
     const ref = db.collection('books').doc(bookId);
-    const [snapshot, chapters, settings, seller, sellerBooks, deletion, pdf] = await Promise.all([
+    const [snapshot, chapters, settings, seller, sellerBooks, deletion, pdf, revenue] = await Promise.all([
       tx.get(ref), tx.get(ref.collection('chapters')),
       tx.get(db.doc('platformSettings/global')), tx.get(db.doc(`sellers/${sellerId}`)),
       tx.get(db.collection('books').where('sellerId', '==', sellerId)),
       tx.get(db.collection('bookDeletions').doc(bookId)),
       tx.get(db.doc(`publicationFiles/${bookId}`)),
+      tx.get(db.doc(`platformBookRevenue/${bookId}`)),
     ]);
     const book = snapshot.data();
     if (!book || deletion.exists || book.sellerId !== sellerId) throw new BookContentError('Book not found in your listings.');
@@ -30,7 +32,8 @@ export async function publishBook(db: Firestore, bookId: string, sellerId: strin
     const manualReview = requiresManualCopyrightReview(book.copyrightBasis);
     if (manualReview && !book.copyrightDetails?.trim()) throw new BookContentError('Add the copyright or licensing details.');
     const publishedCount = sellerBooks.docs.filter((item) => item.id !== bookId && countsTowardSellerVerificationBookLimit(item.data() as Parameters<typeof countsTowardSellerVerificationBookLimit>[0])).length;
-    if (requiresSellerIdVerificationForPublishing(publishedCount, seller.data()?.verificationStatus?.idVerified === true)) {
+    const platformOwned = !!platformTranslationRevenue(revenue.data(), sellerId);
+    if (!(administrator && platformOwned) && requiresSellerIdVerificationForPublishing(publishedCount, seller.data()?.verificationStatus?.idVerified === true)) {
       throw new BookContentError('Complete ID verification before publishing another book.');
     }
     const status = settings.data()?.autoApproveBooks === true && !manualReview ? 'live' : 'in_review';

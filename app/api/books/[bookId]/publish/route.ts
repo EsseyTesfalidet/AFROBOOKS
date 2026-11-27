@@ -12,7 +12,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (agreementError) return agreementError;
     if (!['seller', 'both', 'admin'].includes(user.role)) return NextResponse.json({ error: 'Author account required' }, { status: 403 });
     const { bookId } = await params;
-    const status = await publishBook(await getAdminDb(), bookId, user.uid);
+    const status = await publishBook(await getAdminDb(), bookId, user.uid, user.role === 'admin');
     return NextResponse.json({ status });
   } catch (error) {
     if (error instanceof BookContentError) return NextResponse.json({ error: error.message }, { status: 400 });

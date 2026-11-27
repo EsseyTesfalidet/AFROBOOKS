@@ -6,7 +6,8 @@ import { agreementRequiredResponse } from '@/lib/server/legalAgreement';
 import { z } from 'zod';
 import { validateBookContent, BookContentError } from '@/lib/server/bookContent';
 import { paymentConfiguration } from '@/lib/stripe/config';
-import { calculateCartPricing, MAX_BOOK_PRICE_CENTS, cartMinimum, minimumPublicationPrice } from '@/lib/utils/fees';
+import { MAX_BOOK_PRICE_CENTS, cartMinimum, minimumPublicationPrice } from '@/lib/utils/fees';
+import { bookRevenuePricing, platformTranslationRevenue, type PlatformTranslationRevenue } from '@/lib/stripe/bookRevenue';
 import { syncAuthorAccount } from '@/lib/server/authorPayments';
 import { giftCheckoutSchema } from '@/lib/gifts';
 import { prepareBookGift, attachGiftPayment, GiftError } from '@/lib/server/bookGifts';
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
       sellerName: string;
       authorName: string;
       originalPrice: number;
+      platformTranslation: PlatformTranslationRevenue | null;
     }[] = [];
 
     for (const item of items) {
@@ -94,19 +96,23 @@ export async function POST(req: NextRequest) {
         sellerName: book.sellerName,
         authorName: book.authorName,
         originalPrice: book.price,
+        platformTranslation: platformTranslationRevenue((await adminDb.doc(`platformBookRevenue/${bookSnap.id}`).get()).data(), book.sellerId),
       });
     }
 
-    const pricing = calculateCartPricing(bookDetails.map(book => book.originalPrice), directSaleFee);
+    const platformLines = bookDetails.map(book => !!book.platformTranslation);
+    const pricing = bookRevenuePricing(bookDetails.map(book => book.originalPrice), platformLines, directSaleFee);
     const minimum = cartMinimum(bookDetails.map(book => book.originalPrice));
     if (minimum.remaining) return NextResponse.json({ error: `Add $${(minimum.remaining / 100).toFixed(2)} more to your discounted cart. These titles are paid together in one payment with a $${(minimum.minimum / 100).toFixed(2)} minimum.`, code: 'CART_MINIMUM', minimumCents: minimum.minimum, remainingCents: minimum.remaining }, { status: 409 });
     // An author must finish Connect setup before a buyer can pay. This lets us
     // link royalties to the purchase charge while its funds are still settling.
     const authorAccounts = new Map<string, string>();
     const destinationEnabled = process.env.STRIPE_DESTINATION_CHARGES_ENABLED === 'true' && settings?.automatedPayoutsEnabled === true;
-    const platformCountry = destinationEnabled ? (await stripe.accounts.retrieve()).country : undefined;
+    const platformAccount = destinationEnabled || platformLines.some(Boolean) ? await stripe.accounts.retrieve() : null;
+    if (platformLines.some(Boolean) && platformAccount?.charges_enabled !== true) return NextResponse.json({ error: 'Platform payments are temporarily unavailable. No payment has been taken.' }, { status: 503 });
+    const platformCountry = platformAccount?.country;
     let destinationRegionEligible = !!platformCountry;
-    for (const sellerId of new Set(bookDetails.map(book => book.sellerId))) {
+    for (const sellerId of new Set(bookDetails.filter(book => !book.platformTranslation).map(book => book.sellerId))) {
       const sellerRef = adminDb.doc(`sellers/${sellerId}`);
       let seller = (await sellerRef.get()).data();
       if (['payment_review', 'balance_mismatch', 'transfer_mismatch', 'unrecorded_transfer'].includes(seller?.payoutHoldReason) && (await reconcileAuthorSettlement(adminDb, stripe, sellerId)).settled) seller = (await sellerRef.get()).data();
@@ -123,7 +129,7 @@ export async function POST(req: NextRequest) {
     if (finalAmount < 50) return NextResponse.json({ error: 'The checkout total must be at least $0.50.' }, { status: 400 });
     if (finalAmount > MAX_BOOK_PRICE_CENTS) return NextResponse.json({ error: 'The checkout total is too large. Please purchase fewer books at a time.' }, { status: 400 });
     const routing = bookRouting(authorAccounts, finalAmount, pricing.sellerEarnings,
-      destinationEnabled && destinationRegionEligible);
+      destinationEnabled && destinationRegionEligible && !platformLines.some(Boolean));
     if (gift) {
       const book = bookDetails[0];
       const sender = (await adminDb.doc(`users/${requestUser.uid}`).get()).data();
@@ -134,7 +140,9 @@ export async function POST(req: NextRequest) {
           buyerId: requestUser.uid, buyerEmail: requestUser.email ?? '', bookId: book.bookId, bookTitle: book.title,
           sellerId: book.sellerId, sellerName: book.sellerName, authorName: book.authorName,
           ...pricing.lines[0], promoCodeUsed: null,
-          platformFeePercent: directSaleFee, processingFeeBasis: 'estimated_us_domestic_card', pricingVersion: 2,
+          platformFeePercent: book.platformTranslation ? 100 : directSaleFee, processingFeeBasis: 'estimated_us_domestic_card', pricingVersion: 2,
+          revenueRecipient: book.platformTranslation ? 'platform' : 'author',
+          ...(book.platformTranslation ? { translationSourceId: book.platformTranslation.sourceId } : {}),
           status: 'pending', receiptEmailSent: false, ...routing,
         },
       });
@@ -169,7 +177,9 @@ export async function POST(req: NextRequest) {
         stripeFee,
         platformFee,
         sellerEarnings,
-        platformFeePercent: directSaleFee,
+        platformFeePercent: book.platformTranslation ? 100 : directSaleFee,
+        revenueRecipient: book.platformTranslation ? 'platform' : 'author',
+        ...(book.platformTranslation ? { translationSourceId: book.platformTranslation.sourceId } : {}),
         processingFeeBasis: 'estimated_us_domestic_card',
         pricingVersion: 2,
         ...routing,

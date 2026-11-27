@@ -5,11 +5,11 @@ const { NextRequest } = require('next/server');
 test('private drafts enforce roles, ownership and version locks; Gemini is gated, cached and budgeted', async () => {
   const states = new Map(); let reads = 0, requests = 0, slow = null, responseMode = 'ok';
   const db = {
-    doc(key) { return { key, get: async () => ({ exists: states.has(key), data: () => states.get(key) }), set: async value => states.set(key, value) }; },
+    doc(key) { return { key, collection: name => db.collection(key + '/' + name), get: async () => ({ exists: states.has(key), data: () => states.get(key) }), set: async value => states.set(key, value) }; },
     collection(prefix) { return { doc: id => db.doc(prefix + '/' + id) }; },
     async runTransaction(fn) {
       const writes = [];
-      const result = await fn({ get: ref => ref.get(), set: (ref, value) => writes.push([ref.key, value]) });
+      const result = await fn({ get: ref => ref.get(), set: (ref, value) => writes.push([ref.key, value]), create: (ref, value) => { assert.equal(states.has(ref.key), false); writes.push([ref.key, value]); } });
       for (const [key, value] of writes) states.set(key, value);
       return result;
     },
@@ -81,4 +81,18 @@ test('private drafts enforce roles, ownership and version locks; Gemini is gated
   states.set(monthKey, { reserved: monthlyUsed }); responseMode = 'truncated'; assert.equal((await post('alice', secondReview, '?action=review')).status, 502); assert.equal(requests, 2);
   const reserved = states.get(dayKey).reserved; assert.ok(reserved > 0); responseMode = 'ok'; assert.equal((await post('alice', secondReview, '?action=review')).status, 200); assert.ok(states.get(dayKey).reserved > reserved, 'failed request reservations remain counted');
   assert.equal([...states.keys()].some(key => /^(books|orders|library)\//.test(key)), false, 'draft review cannot publish or create purchases');
+  const edition = { sourceId: input.sourceId, expectedUid: 'alice', expectedVersion: 2, title: 'ዓናንሲ', translatorName: 'Reviewed translator', reviewedByFluentReader: true };
+  assert.equal((await post('bob', { ...edition, expectedUid: 'bob' }, '?action=edition')).status, 403);
+  assert.equal((await post('alice', { ...edition, reviewedByFluentReader: false }, '?action=edition')).status, 400);
+  assert.equal((await post('alice', { ...edition, expectedVersion: 1 }, '?action=edition')).status, 409);
+  const created = await post('alice', edition, '?action=edition'); assert.equal(created.status, 200);
+  const result = await created.json(); assert.equal(result.created, true);
+  assert.equal(states.get('books/' + result.bookId).status, 'draft');
+  assert.equal(states.get('books/' + result.bookId).language, 'Tigrinya');
+  const policy = states.get('platformBookRevenue/' + result.bookId); assert.equal(policy.recipient, 'platform'); assert.equal(policy.ownerUid, 'alice');
+  const chapters = [...states.entries()].filter(([key]) => key.startsWith('books/' + result.bookId + '/chapters/')); assert.equal(chapters.length, 2); assert.match(chapters[1][1].content, /License: CC BY 3.0/);
+  const duplicate = await post('alice', edition, '?action=edition'); assert.equal((await duplicate.json()).created, false);
+  assert.equal([...states.keys()].filter(key => /^books\/[^/]+$/.test(key)).length, 1);
+  const recipient = await GET(new NextRequest('https://afrobs.com/api/translations?view=edition&id=' + result.bookId, { headers: { authorization: 'Bearer alice' } })); assert.equal((await recipient.json()).recipient, 'platform');
+  states.set('bookDeletions/' + result.bookId, { status: 'complete' }); assert.equal((await post('alice', edition, '?action=edition')).status, 409);
 });

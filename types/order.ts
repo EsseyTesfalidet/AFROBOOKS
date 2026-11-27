@@ -17,6 +17,8 @@ export interface Order {
   stripeFee: number;
   platformFee: number;
   sellerEarnings: number;
+  revenueRecipient?: 'author' | 'platform';
+  translationSourceId?: string;
   platformFeePercent?: number;
   processingFeeBasis?: 'estimated_us_domestic_card';
   pricingVersion?: number;

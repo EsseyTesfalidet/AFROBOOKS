@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { DestinationSettlement } from './destinationPayment';
+import { isPlatformRevenueOrder } from '@/functions/src/stripe/orderRevenue';
 
 export interface SuccessfulPayment {
   id: string;
@@ -26,6 +27,8 @@ export async function fulfillPayment(db: Firestore, payment: SuccessfulPayment) 
       throw new Error('Invalid order ownership or status');
     }
     const pending = orders.docs.filter((doc) => doc.data().status === 'pending');
+    if (orders.docs.some(doc => isPlatformRevenueOrder(doc.data()) && (doc.data().sellerEarnings !== 0 || doc.data().chargeRouting !== 'separate' ||
+        doc.data().platformFee + doc.data().stripeFee !== doc.data().finalPrice))) throw new Error('Invalid platform revenue allocation');
     const destination = payment.destinationSettlement;
     const destinationOrders = orders.docs.filter(doc => doc.data().chargeRouting === 'destination');
     const destinationEarnings = orders.docs.reduce((sum, doc) => sum + doc.data().sellerEarnings, 0);
@@ -61,7 +64,7 @@ export async function fulfillPayment(db: Firestore, payment: SuccessfulPayment) 
       tx.create(fulfillmentRef, { userId, amount: total, status: 'needs_review', reviewReason, unavailableBookIds: unavailable.map(book => book.id), createdAt: new Date() });
       return false;
     }
-    const sellerIds = [...new Set(pending.map((doc) => doc.data().sellerId as string))];
+    const sellerIds = [...new Set(pending.filter(doc => !isPlatformRevenueOrder(doc.data())).map((doc) => doc.data().sellerId as string))];
     const sellers = await Promise.all(sellerIds.map((id) => tx.get(db.collection('sellers').doc(id))));
     const promoId = payment.metadata.promoId;
     const promo = promoId ? await tx.get(db.collection('promoCodes').doc(promoId)) : null;
@@ -77,7 +80,7 @@ export async function fulfillPayment(db: Firestore, payment: SuccessfulPayment) 
       tx.update(db.collection('books').doc(order.bookId), { totalSales: FieldValue.increment(1), updatedAt: new Date() });
       for (const [recipient, type, title, actionUrl] of [
         [userId, 'purchase', order.giftId ? 'Gift purchased' : 'Purchase Successful', order.giftId ? '/gifts' : `/read/${order.bookId}`],
-        [order.sellerId, 'sale', 'New Sale', '/dashboard'],
+        [order.sellerId, 'sale', 'New Sale', isPlatformRevenueOrder(order) ? '/admin/revenue' : '/dashboard'],
       ]) {
         tx.set(db.collection('notifications').doc(`${orderDoc.id}_${type}`), {
           userId: recipient, type, title, message: `"${order.bookTitle}" was purchased.`,

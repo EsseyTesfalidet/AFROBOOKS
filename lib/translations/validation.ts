@@ -15,3 +15,12 @@ export const aiInput = z.object({
   expectedVersion: z.number().int().min(1),
   consent: z.literal(true),
 }).strict();
+
+export const translationEditionInput = z.object({
+  sourceId: z.string().regex(/^[a-z0-9-]{1,100}$/),
+  expectedUid: z.string().min(1).max(128),
+  expectedVersion: z.number().int().min(1),
+  title: z.string().trim().min(1).max(200),
+  translatorName: z.string().trim().min(1).max(120),
+  reviewedByFluentReader: z.literal(true),
+}).strict();

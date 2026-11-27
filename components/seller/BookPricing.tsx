@@ -6,9 +6,10 @@ import { pricingGuidance } from '@/lib/utils/pricingGuidance';
 
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
-export default function BookPricing({ price, directSaleFee, wordCount = 0, genre = '', audience = 'all', publicationType = 'book', onPriceChange, onValidityChange }: {
+export default function BookPricing({ price, directSaleFee: configuredSaleFee, platformOwned = false, wordCount = 0, genre = '', audience = 'all', publicationType = 'book', onPriceChange, onValidityChange }: {
   price: number;
   directSaleFee: number;
+  platformOwned?: boolean;
   wordCount?: number;
   genre?: string;
   audience?: string;
@@ -17,6 +18,7 @@ export default function BookPricing({ price, directSaleFee, wordCount = 0, genre
   onValidityChange: (valid: boolean) => void;
 }) {
   const id = useId();
+  const directSaleFee = platformOwned ? 0 : configuredSaleFee;
   const [editing, setEditing] = useState<{ field: 'price' | 'earnings'; value: string } | null>(null);
   const [error, setError] = useState('');
   const isStory = publicationType === 'short_story';
@@ -51,9 +53,10 @@ export default function BookPricing({ price, directSaleFee, wordCount = 0, genre
 
   return (
     <section className="space-y-5" aria-labelledby={`${id}-title`}>
+      {platformOwned && <p className="rounded-xl border border-[#66532b] p-4 text-sm text-[#e9bd73]">Platform translation · Proceeds after payment processing stay in AfroNarra’s Stripe account. No author royalty transfer is created.</p>}
       <div>
         <h2 id={`${id}-title`} className="font-display text-display-sm text-white">{isStory ? 'Short story pricing' : publicationType === 'magazine' ? 'Issue pricing' : 'Book pricing'}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#aaa]">{isStory ? 'Set a price for one story. Readers can choose several stories and pay once. The example below shows how sharing payment costs affects earnings.' : 'Set a customer price, or enter your desired earnings and we’ll calculate a price that includes AfroNarra’ share and estimated processing.'}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[#aaa]">{platformOwned ? 'Set the customer price for this platform translation. AfroNarra receives the proceeds after payment processing. Short stories can share one reader payment.' : isStory ? 'Set a price for one story. Readers can choose several stories and pay once. The example below shows how sharing payment costs affects earnings.' : 'Set a customer price, or enter your desired earnings and we’ll calculate a price that includes AfroNarra’ share and estimated processing.'}</p>
       </div>
 
       <div className="rounded-2xl border border-[#54441e] bg-[#211c12] p-4 sm:p-5">
@@ -105,11 +108,11 @@ export default function BookPricing({ price, directSaleFee, wordCount = 0, genre
 
       <div className="rounded-xl border border-[#2a2a2a] bg-[#171717] p-5">
         <h3 className="mb-4 text-sm font-medium text-white">{isStory ? `Example cart: ${exampleCount} stories at ${money(price)} each` : 'What the price includes'}</h3>
-        {storyExample && <p className="mb-4 text-xs leading-relaxed text-[#aaa]">Includes the 5% bundle discount. Author earnings below are the total across these {exampleCount} stories, shared between their authors. Actual earnings depend on the reader’s cart.</p>}
+        {storyExample && <p className="mb-4 text-xs leading-relaxed text-[#aaa]">{platformOwned ? `Includes the 5% bundle discount. Platform proceeds below cover these ${exampleCount} stories after estimated processing.` : `Includes the 5% bundle discount. Author earnings below are the total across these ${exampleCount} stories, shared between their authors.`} Actual earnings depend on the reader’s cart.</p>}
         <dl className="space-y-3 text-sm" aria-live="polite">
           {[
-            { label: isStory ? 'Authors’ estimated earnings (total)' : 'Your estimated earnings', value: fees.sellerEarnings, color: 'text-[#4ade80]' },
-            { label: `AfroNarra’ share (${directSaleFee}%)`, value: fees.platformFee, color: 'text-[#eee]' },
+            { label: platformOwned ? 'AfroNarra estimated proceeds' : isStory ? 'Authors’ estimated earnings (total)' : 'Your estimated earnings', value: fees.sellerEarnings, color: 'text-[#4ade80]' },
+            ...(!platformOwned ? [{ label: `AfroNarra’ share (${directSaleFee}%)`, value: fees.platformFee, color: 'text-[#eee]' }] : []),
             { label: 'Estimated payment processing', value: fees.stripeFee, color: 'text-[#eee]' },
           ].map(({ label, value, color }) => (
             <div key={label} className="flex justify-between gap-4">
@@ -122,7 +125,7 @@ export default function BookPricing({ price, directSaleFee, wordCount = 0, genre
         </dl>
       </div>
       <p id={`${id}-note`} className="text-xs leading-relaxed text-[#aaa]">
-        Estimates use Stripe’s standard US card rate of 2.9% + $0.30. AfroNarra’ {directSaleFee}% share is calculated after processing. Actual fees may vary. Bundle discounts reduce earnings, and books in one payment share the processing cost.
+        Estimates use Stripe’s standard US card rate of 2.9% + $0.30. {platformOwned ? 'The remaining proceeds belong to AfroNarra for this platform edition.' : `AfroNarra’ ${directSaleFee}% share is calculated after processing.`} Actual fees may vary. Bundle discounts reduce earnings, and books in one payment share the processing cost.
       </p>
     </section>
   );

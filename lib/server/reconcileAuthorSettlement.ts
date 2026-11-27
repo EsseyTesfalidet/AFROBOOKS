@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { accountReadiness } from '@/functions/src/stripe/accountReadiness';
 import { isSettledRefund, isSettledReversal } from '@/functions/src/stripe/refundSettlement';
 import { settleUnpaidRefunds } from './settleUnpaidRefunds';
+import { isPlatformRevenueOrder } from '@/functions/src/stripe/orderRevenue';
 
 export interface SettlementResult { settled: boolean; message: string; retainedFeeCents?: number }
 const blocked = (message: string): SettlementResult => ({ settled: false, message });
@@ -26,8 +27,9 @@ export async function reconcileAuthorSettlement(db: Firestore, stripe: Stripe, s
     if (account.metadata?.userId !== sellerId) return blocked('Stripe account ownership does not match this author.');
     if (readiness.stripeAccountStatus !== 'active') return blocked('Stripe has not enabled this author’s transfers and payouts yet.');
     if (orders.size > 200 || payouts.size > 200) return blocked('This ledger needs a larger reconciliation. Contact support.');
-    if (orders.docs.some(o => !['completed', 'refunded', 'failed'].includes(o.data().status))) return blocked('A payment is pending, disputed or only partly refunded. Resolve it in Stripe, then check again.');
-    const sales = orders.docs.filter(o => ['completed', 'refunded'].includes(o.data().status));
+    const authorOrders = orders.docs.filter(o => !isPlatformRevenueOrder(o.data()));
+    if (authorOrders.some(o => !['completed', 'refunded', 'failed'].includes(o.data().status))) return blocked('A payment is pending, disputed or only partly refunded. Resolve it in Stripe, then check again.');
+    const sales = authorOrders.filter(o => ['completed', 'refunded'].includes(o.data().status));
     if (sales.some(o => !cents(o.data().sellerEarnings) || !cents(o.data().finalPrice) || !o.data().stripePaymentIntentId)) return blocked('An order has missing or invalid financial information.');
     if (payouts.docs.some(p => p.data().kind !== 'book_royalty' || !['paid', 'reversed'].includes(p.data().status) || !cents(p.data().amountCents))) return blocked('A payout is reserved, processing or missing confirmation. Resolve that payout before settling.');
     const transfers = new Map<string, Stripe.Transfer>();

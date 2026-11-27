@@ -23,6 +23,8 @@ Validation: unit coverage checks range boundaries and checkout/fee compatibility
 
 `books.price` is the full retail price in USD cents. The earnings calculator finds the lowest valid retail price that covers the author's target, configured commission and estimated card processing. The default commission is 15% of proceeds after estimated processing, using `platformSettings/global.directSaleFee`. This is AfroBooks revenue before other business costs, not a guarantee of net profit.
 
+Administrator-created [platform translation editions](translation-review.md#platform-owned-translation-sales) retain all proceeds after processing in the existing platform Stripe account. Their private ownership records determine routing; independently translated author books keep ordinary commission and Connect payouts. The platform edition's pricing panel quotes platform proceeds, and its order records zero author royalty. Prices, cart discounts, payment minimums and estimates otherwise follow the same rules.
+
 Processing is estimated at [Stripe's published US domestic card rate](https://stripe.com/pricing) of 2.9% + $0.30. Other payment methods, international cards, currency conversion, Connect costs and custom account pricing can differ. The ledger reserves this estimate; it does not reconcile the actual Stripe balance transaction fee. Royalty routing is described in [author payouts](author-payouts.md) and [destination charges](destination-charges.md).
 
 For a single undiscounted payment at the default commission:

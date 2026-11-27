@@ -177,6 +177,7 @@ export async function deleteBookRecords(
 
   await adminDb.recursiveDelete(adminDb.collection('privateBooks').doc(bookId));
   await adminDb.recursiveDelete(adminDb.collection('publicationFiles').doc(bookId));
+  await adminDb.recursiveDelete(adminDb.collection('platformBookRevenue').doc(bookId));
   await adminDb.recursiveDelete(bookRef);
 
   if (!options?.skipSellerVerificationSync) {
