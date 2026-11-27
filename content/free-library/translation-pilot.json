@@ -1,0 +1,19 @@
+{
+  "language": "Tigrinya",
+  "status": "selection_only",
+  "publication": "No translated text or paid edition has been published by this pilot.",
+  "candidates": [
+    { "sourceId": "a-very-tall-man", "reason": "A short illustrated story with simple, everyday language.", "reviewRequired": true },
+    { "sourceId": "anansi-and-wisdom", "reason": "A short folktale suited to a small translated story collection.", "reviewRequired": true },
+    { "sourceId": "goat-dog-and-cow", "reason": "A compact animal story with dialogue and a clear narrative.", "reviewRequired": true },
+    { "sourceId": "chicken-and-millipede", "reason": "A short story about friendship and competition.", "reviewRequired": true },
+    { "sourceId": "why-hippos-have-no-hair", "reason": "A short illustrated folktale suitable for a translated story bundle.", "reviewRequired": true }
+  ],
+  "requirements": [
+    "Retain each original creator's attribution and exact source license.",
+    "Credit the translator and identify the translation as an adaptation.",
+    "Require a fluent Tigrinya reviewer to approve meaning, spelling and punctuation before publication.",
+    "Keep source originals free and preserve the permissions required by the applicable CC BY license.",
+    "Publish any approved translation as a separate edition; do not change access or pricing for the source edition."
+  ]
+}

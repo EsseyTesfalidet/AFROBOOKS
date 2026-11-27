@@ -5,13 +5,14 @@ import { FREE_TITLES, freeTitle, freeAvailable, freeAudioAt, freeMediaUrl } from
 import { sanitizeChapter } from '../lib/utils/sanitizeChapter';
 import { mobileReturnPath } from '../lib/auth/mobileAccess';
 
-test('the 50-edition collection retains source rights, original credits and verified cloud-only import records', () => {
-  assert.equal(FREE_TITLES.length, 50);
-  assert.equal(new Set(FREE_TITLES.map(title=>title.id)).size, 50);
+test('the 70-edition collection retains source rights, original credits and verified cloud-only import records', () => {
+  assert.equal(FREE_TITLES.length, 70);
+  assert.equal(new Set(FREE_TITLES.map(title=>title.id)).size, 70);
   assert.ok(FREE_TITLES.some(title=>title.language==='Tigrinya'));
   assert.equal(FREE_TITLES.filter(title=>title.category==='African stories').length,30);
-  assert.equal(FREE_TITLES.filter(title=>title.category==='Classics').length,20);
-  assert.equal(FREE_TITLES.filter(title=>title.hasAudio).length,30);
+  assert.equal(FREE_TITLES.filter(title=>title.category==='Classics').length,40);
+  assert.equal(FREE_TITLES.filter(title=>title.hasAudio).length,40);
+  assert.equal(FREE_TITLES.filter(title=>title.audioComplete).length,10);
   const audit=JSON.parse(readFileSync('content/free-library/import-audit.json','utf8'));
   assert.equal(audit.summary.privateCloudOnly,true);
   const originals=new Set(['a-very-tall-man','i-like-to-read','i-like-to-read-tigrinya','aesops-fables']);
@@ -25,6 +26,13 @@ test('the 50-edition collection retains source rights, original credits and veri
     assert.ok(record.chapters>1&&record.bytes<2_000_000);
     assert.match(record.cloudSha256,/^[a-f0-9]{64}$/);
     assert.equal(record.recordings>0,title.hasAudio);
+    if(title.audioComplete){
+      assert.equal(record.audio.complete,true);
+      assert.equal(record.audio.sections,record.recordings);
+      assert.equal(record.audio.streamChecks.length,record.recordings);
+      assert.ok(record.audio.streamChecks.every((check:{status:number;bytes:number})=>check.status===206&&check.bytes===128));
+      assert.ok(title.audioSourceUrl?.startsWith('https://librivox.org/'));
+    }
     if(title.category==='Classics'){
       assert.deepEqual(title.regions,['US']);
       assert.equal(record.sources.length,record.chapters);
@@ -46,6 +54,15 @@ test('free narration seeks across recordings without requesting paid playback or
   assert.equal(freeAudioAt(tracks,29).partId,'main');assert.equal(freeAudioAt(tracks,30).partId,'part-1');assert.equal(freeAudioAt(tracks,35).partStartSeconds,30);assert.equal(freeAudioAt(tracks,100).seconds,69.95);assert.equal(freeAudioAt(tracks,NaN).seconds,0);
   assert.throws(()=>freeAudioAt([{...tracks[0],url:'https://evil.example/file.mp3'}],0));assert.throws(()=>freeAudioAt([{...tracks[0],durationSeconds:0}],0));
   assert.equal(freeMediaUrl('https://www.archive.org@evil.example/download/x.mp3'),false);
+  assert.equal(freeMediaUrl('https://www.archive.org/download/timemachine_sjm_librivox/timemachine_01_wells.mp3'),true);
+  for(const url of ['https://www.archive.org/download/unreviewed_book/file.mp3','https://archive.org.evil.example/download/timemachine_sjm_librivox/file.mp3','http://www.archive.org/download/timemachine_sjm_librivox/file.mp3','https://www.archive.org:9443/download/timemachine_sjm_librivox/file.mp3','https://user:pass@www.archive.org/download/timemachine_sjm_librivox/file.mp3','https://www.archive.org/download/timemachine_sjm_librivox/%2Fprivate.mp3'])assert.equal(freeMediaUrl(url),false);
+});
+
+test('the Tigrinya pilot contains five licensed source selections without published paid translations', () => {
+  const pilot=JSON.parse(readFileSync('content/free-library/translation-pilot.json','utf8'));
+  assert.equal(pilot.language,'Tigrinya');assert.equal(pilot.status,'selection_only');assert.equal(pilot.candidates.length,5);
+  assert.equal(new Set(pilot.candidates.map((candidate:{sourceId:string})=>candidate.sourceId)).size,5);
+  for(const candidate of pilot.candidates){const source=freeTitle(candidate.sourceId);assert.ok(source);assert.equal(source.language,'English');assert.match(source.license,/^CC BY /);assert.equal(source.regions.length,0);assert.equal(candidate.reviewRequired,true);}
 });
 
 test('illustration rendering accepts only local reviewed images and preserves paid-reader sanitizing', () => {

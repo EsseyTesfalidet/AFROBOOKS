@@ -1,10 +1,11 @@
 import catalog from '@/content/free-library/catalog.json';
+import { approvedArchiveAudioUrl } from './media';
 
 export interface FreeTitle {
   id: string; title: string; author: string; language: string; category: string;
   description: string; cover: string; license: string; licenseUrl: string;
   sourceUrl: string; audioSourceUrl?: string; sourceName: string; narrator?: string;
-  attribution: string; regions: string[]; hasAudio: boolean; reviewedAt: string;
+  attribution: string; regions: string[]; hasAudio: boolean; audioComplete?: boolean; reviewedAt: string;
 }
 export interface FreeChapter { id: string; title: string; chapterNumber: number; content: string; isPreview: boolean }
 export interface FreeTrack { id: string; title: string; url: string; durationSeconds: number }
@@ -26,7 +27,7 @@ export function freeAudioAt(tracks: FreeTrack[], position: number) {
 }
 
 export function freeMediaUrl(url: string) {
-  if(/^\/free-library\/audio\/[a-z0-9-]+\.mp3$/.test(url) || /^https:\/\/www\.archive\.org\/download\/aesop_fables_volume_one_librivox\/fables_01_\d{2}_aesop\.mp3$/.test(url))return true;
+  if(/^\/free-library\/audio\/[a-z0-9-]+\.mp3$/.test(url) || approvedArchiveAudioUrl(url))return true;
   try{const value=new URL(url);return value.protocol==='https:'&&value.hostname==='storage.googleapis.com'&&!value.username&&!value.password&&/^\/[^/]+\/free-library\/assets\/audio\/[a-z0-9-]+\.mp3$/.test(value.pathname);}catch{return false;}
 }
 

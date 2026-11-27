@@ -98,4 +98,42 @@ function classicChapter(raw, fallback) {
   assert.ok(text(parseDocument(content)).length > 0, 'Empty classic chapter');
   return { title, content };
 }
-module.exports = { storyEdition, classicManifest, classicChapter };
+function recordingSeconds(value) {
+  assert.match(value, /^\d{1,2}:\d{2}:\d{2}$/);
+  const [hours, minutes, seconds] = value.split(':').map(Number);
+  assert.ok(minutes < 60 && seconds < 60);
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+function librivoxRecording(page, expected) {
+  const doc = parseDocument(page), wording = text(doc);
+  assert.match(wording, /LibriVox recordings are Public Domain in the USA\./);
+  assert.ok(nodes(doc, n => n.name === 'p').some(node => /^Language:\s*English$/.test(text(node))), 'Recording language must be English');
+  assert.ok(nodes(doc, n => n.name === 'h1').some(n => text(n) === expected.title), 'Unexpected recording edition');
+  const details = new Map(nodes(doc, n => n.name === 'dt').map(node => [text(node), text(DomUtils.nextElementSibling(node) || { children: [] })]));
+  assert.equal(details.get('Read by:'), expected.narrator, 'Narrator credit changed');
+  assert.equal(recordingSeconds(details.get('Running Time:') || ''), recordingSeconds(expected.runningTime), 'Recording duration changed');
+  assert.ok(details.has('Whole book (zip file)'), 'Recording is not a complete cataloged book');
+  const tracks = [], readers = new Set();
+  for (const row of nodes(doc, n => n.name === 'tr')) {
+    const chapter = DomUtils.findOne(n => n.name === 'a' && n.attribs.class?.split(/\s+/).includes('chapter-name'), row.children, true);
+    if (!chapter) continue;
+    const url = new URL(chapter.attribs.href);
+    assert.ok(url.protocol === 'https:' && ['archive.org', 'www.archive.org'].includes(url.hostname) && !url.username && !url.password && !url.search && !url.hash, 'Unapproved recording URL');
+    const parts = url.pathname.split('/');
+    assert.equal(parts.length, 4); assert.equal(parts[1], 'download'); assert.equal(parts[2], expected.archiveId);
+    assert.match(parts[3], /^[a-zA-Z0-9_.-]+\.mp3$/);
+    const time = text(row).match(/\d{2}:\d{2}:\d{2}/)?.[0];
+    const durationSeconds = recordingSeconds(time || '');
+    assert.ok(durationSeconds > 0 && text(chapter), 'Invalid recording chapter');
+    for (const reader of DomUtils.findAll(n => n.name === 'a' && n.attribs.href?.startsWith('https://librivox.org/reader/'), row.children)) readers.add(text(reader));
+    tracks.push({ id: tracks.length ? 'part-' + tracks.length : 'main', title: text(chapter), url: url.href, durationSeconds });
+  }
+  assert.equal(tracks.length, expected.sections, 'Recording is missing chapters');
+  assert.equal(new Set(tracks.map(track => track.url)).size, tracks.length, 'Duplicate recording chapters');
+  const duration = tracks.reduce((sum, track) => sum + track.durationSeconds, 0);
+  assert.ok(Math.abs(duration - recordingSeconds(expected.runningTime)) <= expected.sections, 'Chapter durations disagree with the complete running time');
+  return { tracks, readers: [...readers], durationSeconds: duration };
+}
+
+module.exports = { storyEdition, classicManifest, classicChapter, librivoxRecording };

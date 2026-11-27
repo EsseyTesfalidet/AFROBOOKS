@@ -5,8 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { storyEdition, classicManifest, classicChapter } = require('./lib/free-import.cjs');
+const { storyEdition, classicManifest, classicChapter, librivoxRecording } = require('./lib/free-import.cjs');
 const plan = require('../content/free-library/import-plan.json');
+const audioPlan = require('../content/free-library/audio-plan.json');
+const archives = require('../content/free-library/audio-archives.json');
 const catalogPath = path.resolve('content/free-library/catalog.json');
 const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 const upload = process.argv.includes('--upload');
@@ -20,7 +22,7 @@ let storyIndex;
 
 async function fetchBytes(url, maximum = 6_000_000) {
   const parsed = new URL(url);
-  assert.ok(parsed.protocol === 'https:' && ['raw.githubusercontent.com', 'api.github.com', 'www.storybookscanada.ca', 'standardebooks.org'].includes(parsed.hostname), 'Unapproved source host');
+  assert.ok(parsed.protocol === 'https:' && ['raw.githubusercontent.com', 'api.github.com', 'www.storybookscanada.ca', 'standardebooks.org', 'librivox.org'].includes(parsed.hostname), 'Unapproved source host');
   for (let attempt = 0; attempt < 3; attempt++) {
     const response = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'AfroNarra-open-content-curation', 'Accept': '*/*' } });
     if ([429, 502, 503, 504].includes(response.status) && attempt < 2) { await response.body?.cancel(); continue; }
@@ -140,7 +142,7 @@ async function importClassic(edition) {
   const id = edition.split('/')[1];
   if (await alreadyImported(id)) return;
   const repo = 'standardebooks/' + edition.replaceAll('/', '_');
-  const revision = JSON.parse(await fetchText(`https://api.github.com/repos/${repo}/commits/HEAD`)).sha;
+  const revision = await classicRevision(repo);
   assert.match(revision, /^[a-f0-9]{40}$/);
   const base = `https://raw.githubusercontent.com/${repo}/${revision}/`;
   const [opf, license] = await Promise.all([fetchText(base + 'src/epub/content.opf'), fetchText(base + 'LICENSE.md')]);
@@ -164,12 +166,54 @@ async function importClassic(edition) {
     sourceUrl, sourceName: 'Standard Ebooks',
     attribution: `${manifest.title}, by ${manifest.author}. Edition prepared by Standard Ebooks.${manifest.contributors.length ? ' Edition contributors: ' + manifest.contributors.join('; ') + '.' : ''} Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.`,
     regions: ['US'], hasAudio: false, reviewedAt, provenance: { text: base + 'src/epub/content.opf', sha256: sha256(opf), revision, licenseSha256: sha256(license) } };
-  await saveEdition(item, { chapters, tracks: [] }, { source: sourceUrl, revision, licenseSha256: sha256(license), sources });
+  const selectedRecording = audioPlan.find(recording => recording.id === id);
+  const audio = selectedRecording ? await importRecording(selectedRecording) : null;
+  if (audio) {
+    item.hasAudio = true; item.audioComplete = true;
+    item.audioSourceUrl = selectedRecording.sourceUrl; item.narrator = selectedRecording.narrator;
+    item.sourceName = 'Standard Ebooks / LibriVox';
+    item.description += ' Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.';
+    item.attribution += ` Complete English recording by ${audio.readers.join('; ') || selectedRecording.narrator}, via LibriVox, public domain in the United States. Audio edition: ${selectedRecording.title}. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.`;
+    item.provenance.audio = selectedRecording.sourceUrl;
+    item.provenance.audioPageSha256 = audio.pageSha256;
+  }
+  await saveEdition(item, { chapters, tracks: audio?.tracks || [] }, { source: sourceUrl, revision, licenseSha256: sha256(license), sources, ...(audio ? { audio: { source: selectedRecording.sourceUrl, complete: true, archiveId: selectedRecording.archiveId, sections: audio.tracks.length, durationSeconds: audio.durationSeconds, pageSha256: audio.pageSha256, readers: audio.readers, streamChecks: audio.streamChecks } } : {}) });
+}
+
+async function classicRevision(repo) {
+  // Read the public Git reference without consuming a catalog API quota or
+  // checking out source books onto the user's computer.
+  const { promisify } = require('node:util');
+  const { execFile } = require('node:child_process');
+  assert.match(repo, /^standardebooks\/[a-z0-9_-]+$/);
+  const { stdout } = await promisify(execFile)('git', ['ls-remote', '--exit-code', `https://github.com/${repo}.git`, 'HEAD'], { timeout: 45000, maxBuffer: 4096 });
+  const revision = stdout.match(/^([a-f0-9]{40})\s+HEAD\s*$/)?.[1];
+  assert.ok(revision, 'Unable to pin the classic edition');
+  return revision;
+}
+
+async function importRecording(expected) {
+  assert.ok(archives.includes(expected.archiveId), 'Recording archive is not approved');
+  const page = await fetchText(expected.sourceUrl);
+  const recording = librivoxRecording(page, expected);
+  const streamChecks = [];
+  for (const track of recording.tracks) {
+    // Verify a tiny byte range. Whole recordings are neither downloaded nor
+    // copied to local disk or platform storage; the approved source streams them.
+    const response = await fetch(track.url, { headers: { Range: 'bytes=0-127' }, signal: AbortSignal.timeout(30000) });
+    assert.equal(response.status, 206, `Recording does not support streaming: ${expected.id} ${track.id}`);
+    assert.ok(/audio\/mpeg|application\/octet-stream/.test(response.headers.get('content-type') || ''), 'Unexpected recording media type');
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.length, 128, 'Expected a small recording range');
+    streamChecks.push({ partId: track.id, status: response.status, bytes: bytes.length });
+  }
+  return { ...recording, pageSha256: sha256(page), streamChecks };
 }
 
 async function main() {
   assert.ok(process.argv.includes('--review') || upload, 'Use --review (read-only) or --upload (private cloud import)');
-  assert.equal(plan.storyFiles.length, 27); assert.equal(plan.classicEditions.length, 19);
+  assert.equal(new Set(audioPlan.map(recording => recording.id)).size, 10);
+  assert.ok(audioPlan.every(recording => plan.classicEditions.some(edition => edition.split('/')[1] === recording.id)));
   if (upload) {
     require('@next/env').loadEnvConfig(process.cwd()); require('tsx/cjs');
     const { getAdminBucket, getAdminDb } = require('../lib/firebase/admin.ts');

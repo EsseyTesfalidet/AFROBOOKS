@@ -1,5 +1,5 @@
 {
-  "targetCount": 50,
+  "targetCount": 70,
   "aspRevision": "b5c3d5b2266ad936e5f20fa878e839b32b02b4ba",
   "storyFiles": [
     "0327_counting-animals.md",
@@ -49,6 +49,26 @@
     "nella-larsen/quicksand",
     "jane-austen/pride-and-prejudice",
     "lewis-carroll/alices-adventures-in-wonderland/john-tenniel",
-    "mary-shelley/frankenstein"
+    "mary-shelley/frankenstein",
+    "h-g-wells/the-time-machine",
+    "robert-louis-stevenson/treasure-island",
+    "arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+    "arthur-conan-doyle/a-study-in-scarlet",
+    "arthur-conan-doyle/the-hound-of-the-baskervilles",
+    "robert-louis-stevenson/the-strange-case-of-dr-jekyll-and-mr-hyde",
+    "h-g-wells/the-war-of-the-worlds",
+    "h-g-wells/the-invisible-man",
+    "l-frank-baum/the-wonderful-wizard-of-oz",
+    "charles-dickens/a-christmas-carol",
+    "frances-hodgson-burnett/the-secret-garden",
+    "frances-hodgson-burnett/a-little-princess",
+    "l-m-montgomery/anne-of-green-gables",
+    "louisa-may-alcott/little-women",
+    "charlotte-bronte/jane-eyre",
+    "jane-austen/sense-and-sensibility",
+    "jane-austen/persuasion",
+    "jack-london/the-call-of-the-wild",
+    "jack-london/white-fang",
+    "oscar-wilde/the-picture-of-dorian-gray"
   ]
 }

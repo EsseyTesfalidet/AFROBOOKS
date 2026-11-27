@@ -1215,5 +1215,555 @@
       "revision": "abfa474c5e1df00ae8458ed8495b83e7f8b795cc",
       "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
     }
+  },
+  {
+    "id": "the-time-machine",
+    "title": "The Time Machine",
+    "author": "H. G. Wells",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Time Machine by H. G. Wells. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/h-g-wells/the-time-machine",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Time Machine, by H. G. Wells. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Paul Cézanne; Distributed Proofreaders; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Mark Nelson, via LibriVox, public domain in the United States. Audio edition: The Time Machine (Version 3). Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/h-g-wells_the-time-machine/fbd98543d4195ffdd8dbb90facb4309223bcb147/src/epub/content.opf",
+      "sha256": "6d56a6e060a661a4a9f7d528dfe7dee5e5f5f1e352256e25d7704686c80ce862",
+      "revision": "fbd98543d4195ffdd8dbb90facb4309223bcb147",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/the-time-machine-v3-by-h-g-wells/",
+      "audioPageSha256": "779737c32d575455e0582d920534756d414bd60a9f51d60f6100435c1e157163"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/the-time-machine-v3-by-h-g-wells/",
+    "narrator": "Mark Nelson"
+  },
+  {
+    "id": "treasure-island",
+    "title": "Treasure Island",
+    "author": "Robert Louis Stevenson",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Treasure Island by Robert Louis Stevenson. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/robert-louis-stevenson/treasure-island",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "Treasure Island, by Robert Louis Stevenson. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; N. C. Wyeth; Juliet Sutherland; Stephen Blundell; Distributed Proofreaders; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Adrian Praetzellis, via LibriVox, public domain in the United States. Audio edition: Treasure Island (version 2). Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/robert-louis-stevenson_treasure-island/8bd59dd6644e732c748d17e89b7370aacda67d76/src/epub/content.opf",
+      "sha256": "606d46cde279539f4b37250aa657f71491933cc153d1adb58db6fc7401b36882",
+      "revision": "8bd59dd6644e732c748d17e89b7370aacda67d76",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/treasure-island-by-robert-louis-stevenson-2/",
+      "audioPageSha256": "77fc65d8694c45fd679110b26427493c8b6314b7be2e11f62f00e1da8e8d9b67"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/treasure-island-by-robert-louis-stevenson-2/",
+    "narrator": "Adrian Praetzellis"
+  },
+  {
+    "id": "the-adventures-of-sherlock-holmes",
+    "title": "The Adventures of Sherlock Holmes",
+    "author": "Arthur Conan Doyle",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Adventures of Sherlock Holmes by Arthur Conan Doyle. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-adventures-of-sherlock-holmes",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Adventures of Sherlock Holmes, by Arthur Conan Doyle. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Thomas Eakins; Anonymous; Jose Menendez; David Grigg; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by David Clarke, via LibriVox, public domain in the United States. Audio edition: The Adventures of Sherlock Holmes (version 4). Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/arthur-conan-doyle_the-adventures-of-sherlock-holmes/6c94b03802c2fb2059b7f1521665a601d640f77e/src/epub/content.opf",
+      "sha256": "3ca466283b97d454450e09356b101c8b1593eba89cd3a63e8fd6e17eb4a323cb",
+      "revision": "6c94b03802c2fb2059b7f1521665a601d640f77e",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/the-adventures-of-sherlock-holmes-version-4-by-sir-arthur-conan-doyle/",
+      "audioPageSha256": "74046bcca91e48da438f292a533499192fbaa6a90675a1e38a8bb7e9b35d210f"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/the-adventures-of-sherlock-holmes-version-4-by-sir-arthur-conan-doyle/",
+    "narrator": "David Clarke"
+  },
+  {
+    "id": "a-study-in-scarlet",
+    "title": "A Study in Scarlet",
+    "author": "Arthur Conan Doyle",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read A Study in Scarlet by Arthur Conan Doyle. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/arthur-conan-doyle/a-study-in-scarlet",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "A Study in Scarlet, by Arthur Conan Doyle. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Briton Riviére; Roger Squires; David Widger; David Grigg; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Laurie Anne Walden, via LibriVox, public domain in the United States. Audio edition: A Study in Scarlet. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/arthur-conan-doyle_a-study-in-scarlet/5816ad17a355e93f755c875e34df38c44580527e/src/epub/content.opf",
+      "sha256": "c6d455a2e3bbf563105279ac6a4a153657548e8b147a67c5d5256ef64144f47b",
+      "revision": "5816ad17a355e93f755c875e34df38c44580527e",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/a-study-in-scarlet-by-sir-arthur-conan-doyle/",
+      "audioPageSha256": "2ec4febbcecc61262f916353f60f3ddab130ffbf432e388747a19a3d7c71d284"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/a-study-in-scarlet-by-sir-arthur-conan-doyle/",
+    "narrator": "Laurie Anne Walden"
+  },
+  {
+    "id": "the-hound-of-the-baskervilles",
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Hound of the Baskervilles by Arthur Conan Doyle. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/arthur-conan-doyle/the-hound-of-the-baskervilles",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Hound of the Baskervilles, by Arthur Conan Doyle. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Caspar David Friedrich; Shreevatsa R; David Widger; David Grigg; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Laurie Anne Walden, via LibriVox, public domain in the United States. Audio edition: The Hound of the Baskervilles. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/arthur-conan-doyle_the-hound-of-the-baskervilles/3d822a080a0c805d559b71b1376ee903d2b50875/src/epub/content.opf",
+      "sha256": "bf59582f1d0d5551023f73ad7e9a406dc96498c9359600a7c0a232018ea17702",
+      "revision": "3d822a080a0c805d559b71b1376ee903d2b50875",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/the-hound-of-the-baskervilles-by-arthur-conan-doyle/",
+      "audioPageSha256": "617c93cff083899a83c46ddd7dcc86326a553103a56a76024dfcb0fdc2761b24"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/the-hound-of-the-baskervilles-by-arthur-conan-doyle/",
+    "narrator": "Laurie Anne Walden"
+  },
+  {
+    "id": "the-strange-case-of-dr-jekyll-and-mr-hyde",
+    "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+    "author": "Robert Louis Stevenson",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Strange Case of Dr. Jekyll and Mr. Hyde by Robert Louis Stevenson. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/robert-louis-stevenson/the-strange-case-of-dr-jekyll-and-mr-hyde",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Strange Case of Dr. Jekyll and Mr. Hyde, by Robert Louis Stevenson. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Hans von Marées; David Widger; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by David Barnes, via LibriVox, public domain in the United States. Audio edition: The Strange Case of Dr. Jekyll and Mr. Hyde. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/robert-louis-stevenson_the-strange-case-of-dr-jekyll-and-mr-hyde/5f08816a0c6cba6eb43acb17bf8f65d123a3025c/src/epub/content.opf",
+      "sha256": "403157c9c6f76a254141ed3ef77f5fc7eedb7fc1d24b7e72ed7124ba8fbafb43",
+      "revision": "5f08816a0c6cba6eb43acb17bf8f65d123a3025c",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/the-strange-case-of-dr-jekyll-mr-hyde-by-robert-louis-stevenson/",
+      "audioPageSha256": "f017ae9cf68c954c735f55e9b78fb5d7ff67fc3ae073e40eff32b5e8c4862623"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/the-strange-case-of-dr-jekyll-mr-hyde-by-robert-louis-stevenson/",
+    "narrator": "David Barnes"
+  },
+  {
+    "id": "the-war-of-the-worlds",
+    "title": "The War of the Worlds",
+    "author": "H. G. Wells",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The War of the Worlds by H. G. Wells. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/h-g-wells/the-war-of-the-worlds",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The War of the Worlds, by H. G. Wells. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Anonymous; Distributed Proofreaders; Alex Cabal; Alina Pyzowski. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/h-g-wells_the-war-of-the-worlds/696b09da16c4e9dffecf59de7a306b421f79b27c/src/epub/content.opf",
+      "sha256": "9de8c0163fb5e045f111e89a678297f646b2b723cf4d7ce4481887fe14ca9012",
+      "revision": "696b09da16c4e9dffecf59de7a306b421f79b27c",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-invisible-man",
+    "title": "The Invisible Man",
+    "author": "H. G. Wells",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Invisible Man by H. G. Wells. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/h-g-wells/the-invisible-man",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Invisible Man, by H. G. Wells. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Paul Gauguin; Andrew Sly; Kenneth Williams; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Alex Foster, via LibriVox, public domain in the United States. Audio edition: The Invisible Man. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/h-g-wells_the-invisible-man/a769fda6f2ec6fffdc3a6c3c8b90fc5d3b8570c8/src/epub/content.opf",
+      "sha256": "530b872ae2312d1cd22209d821ba5e611612be9e070330a9cfa953ddf701d2f4",
+      "revision": "a769fda6f2ec6fffdc3a6c3c8b90fc5d3b8570c8",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/invisible-man-by-h-g-wells/",
+      "audioPageSha256": "ae93e925fda1359c8f59481d1139231d990b8d9a83ac077d734932b44d04a628"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/invisible-man-by-h-g-wells/",
+    "narrator": "Alex Foster"
+  },
+  {
+    "id": "the-wonderful-wizard-of-oz",
+    "title": "The Wonderful Wizard of Oz",
+    "author": "L. Frank Baum",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Wonderful Wizard of Oz by L. Frank Baum. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/l-frank-baum/the-wonderful-wizard-of-oz",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Wonderful Wizard of Oz, by L. Frank Baum. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Joseph Anton Koch; Distributed Proofreaders; Michael Atkinson; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by J. Hall, via LibriVox, public domain in the United States. Audio edition: The Wonderful Wizard of Oz. Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/l-frank-baum_the-wonderful-wizard-of-oz/d32d58737c6a493e1a62c9c97e5a3e29aaed4203/src/epub/content.opf",
+      "sha256": "c8fd9f9cf5f4b66b093b8acc5ff65a0c2a047590a5cdd86478276054567eae78",
+      "revision": "d32d58737c6a493e1a62c9c97e5a3e29aaed4203",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/the-wonderful-wizard-of-oz/",
+      "audioPageSha256": "a4a5f7999497b7021506d5f5df9e2e9c7ae346c16e422552a8b70e59bfdb9dd4"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/the-wonderful-wizard-of-oz/",
+    "narrator": "J. Hall"
+  },
+  {
+    "id": "a-christmas-carol",
+    "title": "A Christmas Carol",
+    "author": "Charles Dickens",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read A Christmas Carol by Charles Dickens. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/charles-dickens/a-christmas-carol",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "A Christmas Carol, by Charles Dickens. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Eastman Johnson; Suzanne Shell; Janet Blenkinship; Distributed Proofreaders; Michael Atkinson; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Kara Shallenberg (1969-2023), via LibriVox, public domain in the United States. Audio edition: A Christmas Carol (version 06). Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/charles-dickens_a-christmas-carol/2b37c1cc1f4db69e7806816893afbadba9fa8da7/src/epub/content.opf",
+      "sha256": "17307821a4edc0d9cdd2f8a2beffe838f0bf4e57f3d7152b29b25b135f7f966a",
+      "revision": "2b37c1cc1f4db69e7806816893afbadba9fa8da7",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/a-christmas-carol-version-6-by-charles-dickens/",
+      "audioPageSha256": "34f1ab1cd04f6d740a24ad5cdb59f819b708015a51d810e951b6b5bca960e063"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/a-christmas-carol-version-6-by-charles-dickens/",
+    "narrator": "Kara Shallenberg (1969-2023)"
+  },
+  {
+    "id": "the-secret-garden",
+    "title": "The Secret Garden",
+    "author": "Frances Hodgson Burnett",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Secret Garden by Frances Hodgson Burnett. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/frances-hodgson-burnett/the-secret-garden",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Secret Garden, by Frances Hodgson Burnett. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Vincent van Gogh; Jason Isbell; Emmy; Distributed Proofreaders; Alex Cabal; Alina Pyzowski. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/frances-hodgson-burnett_the-secret-garden/3e0b252cc4d9ee7790fb48cfa0e513862d52c5d9/src/epub/content.opf",
+      "sha256": "76ea76a24a5296b12a5982587c57f453e957dfe72b7c4f68762d829aa7a605cf",
+      "revision": "3e0b252cc4d9ee7790fb48cfa0e513862d52c5d9",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "a-little-princess",
+    "title": "A Little Princess",
+    "author": "Frances Hodgson Burnett",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read A Little Princess by Frances Hodgson Burnett. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/frances-hodgson-burnett/a-little-princess",
+    "sourceName": "Standard Ebooks",
+    "attribution": "A Little Princess, by Frances Hodgson Burnett. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Ethel Franklin Betts; Juliet Sutherland; eagkw; Distributed Proofreaders; Brian Raiter; Emma Sweeney. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/frances-hodgson-burnett_a-little-princess/2bc7b20048dd3c85fa41b276fd321aaf8623b110/src/epub/content.opf",
+      "sha256": "a4e07095caf9f03a047a049f2fe31e0956dc9128faf810c3822928b3128b9b1b",
+      "revision": "2bc7b20048dd3c85fa41b276fd321aaf8623b110",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "anne-of-green-gables",
+    "title": "Anne of Green Gables",
+    "author": "L. M. Montgomery",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Anne of Green Gables by L. M. Montgomery. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/l-m-montgomery/anne-of-green-gables",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Anne of Green Gables, by L. M. Montgomery. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Jacob Maris; David Widger; Charles Keller; Devon Meunier; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/l-m-montgomery_anne-of-green-gables/c721547c6b8cb908391b562dd3db67208177d83d/src/epub/content.opf",
+      "sha256": "9157e8f4cb5bd690c0a26bfba6e89507efc28a41ad928b3fc7ae92e72340f27a",
+      "revision": "c721547c6b8cb908391b562dd3db67208177d83d",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "little-women",
+    "title": "Little Women",
+    "author": "Louisa May Alcott",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Little Women by Louisa May Alcott. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/louisa-may-alcott/little-women",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Little Women, by Louisa May Alcott. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Jessie Willcox Smith; David Edwards; Ernest Schaal; Distributed Proofreaders; Alex Cabal; Alina Pyzowski. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/louisa-may-alcott_little-women/42705dbc72d16bd1cd3bcfddb60dd45696969f6a/src/epub/content.opf",
+      "sha256": "69462f94368e7c1be98b290b89b670ec36523943a75f10ca8d59357eb43ada52",
+      "revision": "42705dbc72d16bd1cd3bcfddb60dd45696969f6a",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "jane-eyre",
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Jane Eyre by Charlotte Brontë. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Jane Eyre, by Charlotte Brontë. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Vilhelm Hammershøi; François Grandjean; David Price; Emma Sweeney; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/charlotte-bronte_jane-eyre/c8f2dba4ad7fae8315289c1dd5594ae7a537ab31/src/epub/content.opf",
+      "sha256": "d7a20e60d34105a4f3e13b7886f1378cb3cede3ef235d4439c75156895399a68",
+      "revision": "c8f2dba4ad7fae8315289c1dd5594ae7a537ab31",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "sense-and-sensibility",
+    "title": "Sense and Sensibility",
+    "author": "Jane Austen",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Sense and Sensibility by Jane Austen. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jane-austen/sense-and-sensibility",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Sense and Sensibility, by Jane Austen. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Georg Friedrich Kersting; Fritz Ohrenschall; Sankar Viswanathan; Vince Rice; Robin Whittleton. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jane-austen_sense-and-sensibility/f1068f6b6d70450ae1bf6a6a7f66b8d429218189/src/epub/content.opf",
+      "sha256": "7941af6f7d766418902fc4f9b4339e62fde06b05f5462ee4e30cd54c22229527",
+      "revision": "f1068f6b6d70450ae1bf6a6a7f66b8d429218189",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "persuasion",
+    "title": "Persuasion",
+    "author": "Jane Austen",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read Persuasion by Jane Austen. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jane-austen/persuasion",
+    "sourceName": "Standard Ebooks",
+    "attribution": "Persuasion, by Jane Austen. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Caspar David Friedrich; Sharon Partridge; Martin Ward; Al Haines; David Grigg; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jane-austen_persuasion/2fbac8327acc0e7dad4ae362f8b6ed6d1dcd69b5/src/epub/content.opf",
+      "sha256": "cc5ef9309d2d6c1ce490a130701d651b7d8c8ef08cb7d86c03e3ef5e9c2335a9",
+      "revision": "2fbac8327acc0e7dad4ae362f8b6ed6d1dcd69b5",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-call-of-the-wild",
+    "title": "The Call of the Wild",
+    "author": "Jack London",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Call of the Wild by Jack London. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States. Includes a complete English audiobook. The recording’s edition and chapter divisions may differ from the text edition.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jack-london/the-call-of-the-wild",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "attribution": "The Call of the Wild, by Jack London. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Alfred Kowalski; Ryan Trapp; Kirstin Trapp; Linda Trapp; Rick Trapp; David Widger; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout. Complete English recording by Tom Crawford, via LibriVox, public domain in the United States. Audio edition: The Call of the Wild (Version 2). Recording chapter divisions follow the original audio edition; text and audio are not synchronized.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jack-london_the-call-of-the-wild/062b5dcb1a15b541da47f530729e12f018575d20/src/epub/content.opf",
+      "sha256": "97858d351e1576ea36999f55bfd08d51398aeae451659ab18b16890a2013c5ce",
+      "revision": "062b5dcb1a15b541da47f530729e12f018575d20",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19",
+      "audio": "https://librivox.org/4480/",
+      "audioPageSha256": "26cce94ad9bb2e476da47d854c597ae4b598ccff8ec6a4acda1bd792199c37a4"
+    },
+    "audioComplete": true,
+    "audioSourceUrl": "https://librivox.org/4480/",
+    "narrator": "Tom Crawford"
+  },
+  {
+    "id": "white-fang",
+    "title": "White Fang",
+    "author": "Jack London",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read White Fang by Jack London. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/jack-london/white-fang",
+    "sourceName": "Standard Ebooks",
+    "attribution": "White Fang, by Jack London. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; Alfred Kowalski; David Price; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/jack-london_white-fang/086c86416c9cbd99b22d99e9c1893f885f4d2691/src/epub/content.opf",
+      "sha256": "451ae5a3bd7b7740635bf16a12389edd9898d3f196a1fd13cb99e6c6ddca1cf6",
+      "revision": "086c86416c9cbd99b22d99e9c1893f885f4d2691",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
+  },
+  {
+    "id": "the-picture-of-dorian-gray",
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "language": "English",
+    "category": "Classics",
+    "description": "Read The Picture of Dorian Gray by Oscar Wilde. This free text edition follows the original chapter order, including available front matter and notes. Currently cleared for readers in the United States.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/oscar-wilde/the-picture-of-dorian-gray",
+    "sourceName": "Standard Ebooks",
+    "attribution": "The Picture of Dorian Gray, by Oscar Wilde. Edition prepared by Standard Ebooks. Edition contributors: The League of Moveable Type; John Collier; Judith Boss; Al Haines; Alex Cabal. Source text believed to be in the U.S. public domain; Standard Ebooks contributors dedicate their contributions under CC0. Text cleared for the United States only in this collection. Layout adapted for AfroNarra; original wording retained. Decorative publisher pages and artwork omitted; source link provides the original layout.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/oscar-wilde_the-picture-of-dorian-gray/97939e82bfe91ee4b49efbcae87bad53e63653a1/src/epub/content.opf",
+      "sha256": "4c9517d2c16bd1a5cf3b489ae5e96f3b3131d8c3eb2eb55d279bd7ab3256c13e",
+      "revision": "97939e82bfe91ee4b49efbcae87bad53e63653a1",
+      "licenseSha256": "d43a48ec63e94be9703699b5725bf301d8890c72f3b2038142a55b834837fb19"
+    }
   }
 ]
