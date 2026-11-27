@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           '/analytics',
           '/earnings',
           '/publish',
+          '/translation-studio',
           '/library',
           '/cart',
           '/checkout',
