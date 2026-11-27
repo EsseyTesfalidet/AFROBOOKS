@@ -128,7 +128,7 @@ const ROUTE_STATE_RULES: Array<{
     },
   },
   {
-    matches: ['/sample'],
+    matches: ['/sample', '/free/read'],
     state: {
       eyebrow: 'Sample',
       title: 'Free Preview',
@@ -193,7 +193,7 @@ export const BUYER_DESKTOP_LINKS: BuyerNavItem[] = BUYER_MOBILE_TABS.filter(
 );
 
 export const BUYER_APP_TABS: BuyerNavItem[] = [
-  { label: 'Read', href: '/browse', icon: BookOpen, matches: ['/browse', '/discover', '/search', '/community'] },
+  { label: 'Read', href: '/browse', icon: BookOpen, matches: ['/browse', '/discover', '/search', '/community', '/free'] },
   { label: 'Watch', href: '/watch', icon: Clapperboard, matches: ['/watch'] },
   { label: 'Listen', href: '/listen', icon: Headphones, matches: ['/listen'] },
   { label: 'Library', href: '/library', icon: Library, matches: ['/library'] },

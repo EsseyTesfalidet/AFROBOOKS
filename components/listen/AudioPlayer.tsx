@@ -14,6 +14,8 @@ import { QueueRows } from './Playlists';
 import { sleepReached } from '@/lib/audio/sleep';
 import { classifyPlayerSwipe } from '@/lib/audio/playerGestures';
 import { appHaptic } from '@/lib/app/haptics';
+import { freeAudioAt } from '@/lib/free/catalog';
+import { saveFreeProgress } from '@/lib/free/saved';
 import './listen.css';
 
 function SoundBars({ playing, mini = false }: { playing: boolean; mini?: boolean }) {
@@ -31,16 +33,18 @@ function Player({ playback, uid }: { playback: AudioPlayback; uid: string }) {
   const queueBusy=useRef(false);const sleepStopped=useRef(false);
   const preview = playback.preview === true; const offset = preview ? 0 : playback.partStartSeconds || 0;
   const tracks = audioTracks(playback.title); const trackIndex = tracks.findIndex(track => track.id === (playback.partId || 'main'));
-  const hidden = pathname.startsWith('/read/') || pathname.startsWith('/watch/') || pathname.startsWith('/checkout');
+  const hidden = pathname.startsWith('/read/') || pathname.startsWith('/free/read/') || pathname.startsWith('/watch/') || pathname.startsWith('/checkout');
   const save = (force = false) => {
-    const node = ref.current; if (preview || !node || node.readyState < 1 || (!force && Date.now() - lastSaved.current < 15000) || useAuthStore.getState().firebaseUser?.uid !== uid) return;
-    lastSaved.current = Date.now(); void authenticatedPost('/api/audio', { action: 'progress', data: { id: playback.title.id, seconds: offset + node.currentTime, sessionId: playback.sessionId } }).catch(() => { /* Listening continues through brief network interruptions. */ });
+    const node = ref.current; if (preview || !node || node.readyState < 1 || (!force && Date.now() - lastSaved.current < 15000) || (useAuthStore.getState().firebaseUser?.uid || '') !== uid) return;
+    lastSaved.current = Date.now();
+    if (playback.publicSource) { void saveFreeProgress(uid,playback.publicSource.id,{seconds:offset+node.currentTime}).catch(()=>{}); return; }
+    void authenticatedPost('/api/audio', { action: 'progress', data: { id: playback.title.id, seconds: offset + node.currentTime, sessionId: playback.sessionId } }).catch(() => { /* Listening continues through brief network interruptions. */ });
   };
   async function load(position: number, retry = false) {
     if (changing.current) return; changing.current = true; setLoading(true); setError(''); save(true);
     try {
-      const next = await authenticatedGet<AudioPlayback>(`/api/audio?view=${preview ? 'preview' : 'playback'}&id=${playback.title.id}${preview ? '' : `&position=${position}`}`);
-      if (alive.current && useAuthStore.getState().firebaseUser?.uid === uid) set({ ...next, ...(preview && retry ? { seconds: position } : {}), expanded, rate, volume }, uid, { preservePrevious: true });
+      const next = playback.publicSource ? retry || Date.now() > playback.expiresAt - 5000 ? await authenticatedGet<AudioPlayback>(`/api/free?view=playback&id=${encodeURIComponent(playback.publicSource.id)}&position=${position}`) : { ...playback, ...freeAudioAt(playback.publicSource.tracks, position) } : await authenticatedGet<AudioPlayback>(`/api/audio?view=${preview ? 'preview' : 'playback'}&id=${playback.title.id}${preview ? '' : `&position=${position}`}`);
+      if (alive.current && (useAuthStore.getState().firebaseUser?.uid || '') === uid) set({ ...next, ...(preview && retry ? { seconds: position } : {}), expanded, rate, volume }, uid, { preservePrevious: true });
     } catch (failure) { if (alive.current) setError((failure as Error).message); }
     finally { changing.current = false; if (alive.current) setLoading(false); }
   }
@@ -88,7 +92,7 @@ function Player({ playback, uid }: { playback: AudioPlayback; uid: string }) {
       // A queued title is removed only after authorization and a successful load.
       if(useAudioStore.getState().queue[0]?.id!==first.id)return;
       useAudioStore.getState().removeQueued(0);
-      useAudioStore.getState().setPreviousTitle({ id: playback.title.id, title: playback.title.title, creator: playback.title.creatorName, seconds });
+      useAudioStore.getState().setPreviousTitle({ id: playback.title.id, title: playback.title.title, creator: playback.title.creatorName, seconds, ...(playback.publicSource ? { publicPlayback: playback } : {}) });
       set({...next,expanded,rate,volume},uid,{preservePrevious:true});
     }catch(e){if(alive.current)setError(`Could not open ${first.title}. ${(e as Error).message} The title is still in your queue.`);}
     finally{queueBusy.current=false;if(alive.current)setLoading(false);}
@@ -98,10 +102,10 @@ function Player({ playback, uid }: { playback: AudioPlayback; uid: string }) {
     if (!previous || queueBusy.current || stopForSleep(seconds)) return;
     queueBusy.current = true; setLoading(true); setError(''); save(true); ref.current?.pause();
     try {
-      const prior = await authenticatedGet<AudioPlayback>(`/api/audio?view=playback&id=${encodeURIComponent(previous.id)}&position=${Math.max(0, previous.seconds)}`);
+      const prior = previous.publicPlayback?.publicSource ? { ...previous.publicPlayback, ...freeAudioAt(previous.publicPlayback.publicSource.tracks, previous.seconds) } : await authenticatedGet<AudioPlayback>(`/api/audio?view=playback&id=${encodeURIComponent(previous.id)}&position=${Math.max(0, previous.seconds)}`);
       if (!alive.current || useAuthStore.getState().firebaseUser?.uid !== uid || stopForSleep(seconds)) return;
       if (useAudioStore.getState().previousTitle?.id !== previous.id) return;
-      useAudioStore.getState().setPreviousTitle({ id: playback.title.id, title: playback.title.title, creator: playback.title.creatorName, seconds });
+      useAudioStore.getState().setPreviousTitle({ id: playback.title.id, title: playback.title.title, creator: playback.title.creatorName, seconds, ...(playback.publicSource ? { publicPlayback: playback } : {}) });
       set({ ...prior, expanded, rate, volume }, uid, { preservePrevious: true });
     } catch (failure) {
       if (alive.current) setError(`Could not reopen ${previous.title}. ${(failure as Error).message}`);
@@ -173,6 +177,7 @@ function Player({ playback, uid }: { playback: AudioPlayback; uid: string }) {
       <div className="listen-volume"><button className="listen-round" aria-label={volume ? 'Mute audio' : 'Unmute audio'} onClick={() => changeVolume(volume ? 0 : 1)}>{volume ? <Volume2 size={19} /> : <VolumeX size={19} />}</button><input type="range" aria-label="Volume" min="0" max="1" step="0.05" value={volume} style={{ '--listen-progress': `${volume * 100}%` } as CSSProperties} onChange={event => changeVolume(Number(event.target.value))} /><Volume2 size={15} aria-hidden="true" /></div>{deviceVolume && <p className="listen-muted">Use your device’s volume buttons to change the volume.</p>}</div>
       <div className="listen-sleep"><label>Sleep timer<select aria-label="Sleep timer" value={sleep?.mode==='time'?'active':sleep?.mode||'off'} onChange={event=>{const choice=event.target.value;const store=useAudioStore.getState();if(choice==='off')store.setSleep(null);else if(choice==='chapter')store.setSleep({mode:'chapter',titleId:playback.title.id,position:preview?duration:playback.title.chapters?.find(ch=>ch.startSeconds>seconds+1)?.startSeconds||offset+(tracks[trackIndex]?.durationSeconds||duration)});else if(choice!=='active')store.setSleep({mode:'time',deadline:Date.now()+Number(choice)*60000});}}><option value="off">Off</option>{sleep?.mode==='time'&&<option value="active">Timer set</option>}<option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="chapter">End of {playback.title.chapters?.length?'chapter':'recording'}</option></select></label></div>
       {queue.length>0&&<section className="experience-panel listen-title-queue" aria-label="Queued audio titles"><h3>Play next · {queue.length}</h3><QueueRows/><div className="experience-actions"><button disabled={loading} onClick={()=>void nextTitle()}>Play next title</button></div></section>}
+      {playback.publicSource && <section className="listen-player-contents"><h3>Free collection · Credits</h3><p className="listen-muted">{playback.publicSource.attribution}</p><a href={playback.publicSource.licenseUrl} target="_blank" rel="noopener noreferrer">{playback.publicSource.license}</a><p><a href={playback.publicSource.sourceUrl} target="_blank" rel="noopener noreferrer">Original recording and credits</a></p></section>}
       {!preview && tracks.length > 1 && <section className="listen-up-next" aria-label="Up next"><h3>Up next <small>{tracks.length - Math.max(0, trackIndex)} recordings</small></h3><div className="listen-track-list">{tracks.slice(Math.max(0, trackIndex)).map(track => { const current = track.id === (playback.partId || 'main'); return <button key={track.id} aria-current={current ? 'true' : undefined} disabled={loading} onClick={() => seek(track.startSeconds)}>{current ? <SoundBars mini playing={playing} /> : <Play size={16} aria-hidden="true" />}<span dir="auto">{track.title}</span><small>{audioTime(track.durationSeconds)}</small></button>; })}</div></section>}
       {!preview && !!playback.title.chapters?.length && <details className="listen-player-contents"><summary><ListMusic size={18} /> Chapters</summary><div className="listen-track-list">{playback.title.chapters.map((chapter, index, all) => <button key={index} disabled={loading} aria-current={seconds >= chapter.startSeconds && (!all[index + 1] || seconds < all[index + 1].startSeconds) ? 'true' : undefined} onClick={() => seek(chapter.startSeconds)}><span dir="auto">{chapter.title}</span><small>{audioTime(chapter.startSeconds)}</small></button>)}</div></details>}
     </div>}
@@ -181,6 +186,6 @@ function Player({ playback, uid }: { playback: AudioPlayback; uid: string }) {
 }
 export default function AudioPlayer() {
   const playback = useAudioStore(s => s.playback); const owner = useAudioStore(s => s.uid); const uid = useAuthStore(s => s.firebaseUser?.uid); const installed = useInstalledApp();
-  useEffect(() => { if (owner && owner !== uid) useAudioStore.getState().close(); }, [owner, uid]);
-  return playback && uid === owner && installed ? <Player key={`${uid}:${playback.url}`} playback={playback} uid={uid} /> : null;
+  useEffect(() => { if (playback && owner !== (uid || '')) useAudioStore.getState().close(); }, [owner, uid, playback]);
+  return playback && uid && uid === owner && (installed || playback.publicSource) ? <Player key={`${owner}:${playback.url}`} playback={playback} uid={owner} /> : null;
 }

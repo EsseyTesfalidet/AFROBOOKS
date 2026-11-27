@@ -271,6 +271,7 @@ export async function deleteUserRecords(adminDb: Firestore, adminAuth: Auth, uid
   }
 
   await adminDb.recursiveDelete(adminDb.doc(`authorPayoutReminders/${uid}`));
+  await adminDb.recursiveDelete(adminDb.doc(`freeLibrary/${uid}`));
   await userRef.delete();
 
   try {

@@ -11,7 +11,7 @@ import { sanitizeChapter } from '@/lib/utils/sanitizeChapter';
 import { calculateReadingProgress } from '@/lib/utils/readingProgress';
 import { readerPageMetrics } from '@/lib/utils/readerPosition';
 import { flowReaderParagraphs } from '@/lib/utils/paragraphFlow';
-import { useReaderSession } from '@/hooks/useReaderSession';
+import { useReaderSession, type ReaderChapter } from '@/hooks/useReaderSession';
 import { useReaderTheme } from '@/hooks/useReaderTheme';
 import { useInstalledApp } from '@/hooks/useInstalledApp';
 import { useReaderPageMotion } from '@/hooks/useReaderPageMotion';
@@ -22,14 +22,14 @@ import ReaderAppearance from './ReaderAppearance';
 import PreviewGate from './PreviewGate';
 import MobileReaderProgress from './MobileReaderProgress';
 
-interface Props { book: Book; userId: string | null; hasAccess: boolean }
+interface Props { book: Book; userId: string | null; hasAccess: boolean; publicChapters?: ReaderChapter[]; backHref?: string }
 
-export default function InAppReader({ book, userId, hasAccess }: Props) {
+export default function InAppReader({ book, userId, hasAccess, publicChapters, backHref }: Props) {
   const prefs = useReaderStore();
   const installed = useInstalledApp();
   const readerTheme = useReaderTheme();
   const paged = prefs.readingMode === 'pages';
-  const { chapters, chapter: chapterNumber, loading, loadError, saveError, percent, pagination, turnPage, scrollerRef, bodyRef, changeChapter, onScroll, retry, retrySave } = useReaderSession(book.id, userId, hasAccess, `${prefs.readingMode}:${prefs.textFlow}:${prefs.fontSize}:${prefs.lineSpacing}:${prefs.fontFamily}:${prefs.marginSize}`);
+  const { chapters, chapter: chapterNumber, loading, loadError, saveError, percent, pagination, turnPage, scrollerRef, bodyRef, changeChapter, onScroll, retry, retrySave } = useReaderSession(book.id, userId, hasAccess, `${prefs.readingMode}:${prefs.textFlow}:${prefs.fontSize}:${prefs.lineSpacing}:${prefs.fontFamily}:${prefs.marginSize}`, publicChapters);
   const [panel, setPanel] = useState<'chapters' | 'appearance' | null>(null);
   const [controlsVisible, setControlsVisible] = useState(true);
   const focused = installed && !controlsVisible && !panel && !loading && !loadError && !saveError;
@@ -42,7 +42,7 @@ export default function InAppReader({ book, userId, hasAccess }: Props) {
   const chapter = chapters[index];
   const previous = chapters[index - 1];
   const next = chapters[index + 1];
-  const content = useMemo(() => flowReaderParagraphs(sanitizeChapter(chapter?.content ?? ''), prefs.textFlow, book.genre === 'Poetry'), [chapter?.content, prefs.textFlow, book.genre]);
+  const content = useMemo(() => flowReaderParagraphs(sanitizeChapter(chapter?.content ?? '', publicChapters !== undefined), prefs.textFlow, book.genre === 'Poetry'), [chapter?.content, prefs.textFlow, book.genre, publicChapters]);
   const sampleText = useMemo(() => Array.from(DomUtils.textContent(parseDocument(content.match(/<p\b[^>]*>[\s\S]*?<\/p>/i)?.[0] ?? '')).replace(/\s+/g, ' ').trim()).slice(0, 240).join(''), [content]);
   const wordCount = useMemo(() => content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length, [content]);
   const minutesLeft = Math.ceil(wordCount * (1 - percent / 100) / 238);
@@ -67,7 +67,7 @@ export default function InAppReader({ book, userId, hasAccess }: Props) {
   return <div className="reader-shell" data-reading-mode={prefs.readingMode} data-reader-focus={focused} data-reader-theme={readerTheme} style={style}>
     {installed && <div className="reader-running-head" aria-hidden="true"><span>{book.title}</span></div>}
     <header ref={toolbarRef} className="reader-toolbar" data-hidden={installed ? focused : !controlsVisible && !panel} inert={focused || undefined} aria-hidden={focused || undefined} aria-label="Reader controls">
-      <Link href={`/book/${book.id}`} aria-label="Back to book" title="Back to book" className="reader-icon-button"><ArrowLeft size={20} /></Link>
+      <Link href={backHref || `/book/${book.id}`} aria-label="Back to book" title="Back to book" className="reader-icon-button"><ArrowLeft size={20} /></Link>
       <div className="reader-book-identity"><p>{book.title}</p><span>{book.authorName}</span></div>
       <button type="button" className="reader-icon-button" aria-label={paged ? 'Switch to scrolling' : 'Switch to pages'} title={paged ? 'Switch to scrolling' : 'Switch to pages'} onClick={() => prefs.setReadingMode(paged ? 'scroll' : 'pages')}>{paged ? <ScrollText size={20} /> : <BookOpen size={20} />}</button>
       <button type="button" className="reader-icon-button" aria-label="Chapters" title="Chapters" aria-haspopup="dialog" onClick={() => setPanel('chapters')}><List size={21} /></button>

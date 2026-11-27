@@ -152,3 +152,7 @@
   .reader-shell[data-reading-mode='pages'] .reader-progress-labels { display: none; }
   .reader-page-controls { padding-block: 0; }
 }
+
+/* Illustrations appear only in the reviewed, openly licensed collection. */
+.reader-content figure { margin: 1em 0; break-inside: avoid; }
+.reader-content img { display: block; max-width: 100%; width: auto; max-height: 42svh; height: auto; margin: 0 auto; object-fit: contain; }

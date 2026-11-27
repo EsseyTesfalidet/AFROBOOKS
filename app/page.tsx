@@ -9,6 +9,7 @@ import { getPublicDiscoveryItems } from '@/lib/server/discoveryPages';
 import { LEGAL_CONTACT } from '@/lib/legal';
 import { BRAND_NAME, BRAND_TAGLINE } from '@/lib/brand';
 import { PUBLIC_COLLECTIONS, matchesPublicCollection } from '@/lib/seo/collections';
+import FreeTierCard from '@/components/free/FreeTierCard';
 
 const GENRES = ['Fiction', 'History', 'Science', 'Fantasy', 'Romance', 'Biography', 'Self-Help', 'Business', 'Poetry'];
 
@@ -141,6 +142,7 @@ export default async function LandingPage() {
       </div>
 
       <div className="mx-auto max-w-6xl space-y-14 px-5 py-14 sm:px-10">
+        <FreeTierCard />
         <PublicMediaShelf title="New books & stories" items={books} href="/african-books" linkLabel="Explore books" />
         <PublicMediaShelf title="Films & documentaries" items={films} href="/african-films" linkLabel="Explore films" />
         <PublicMediaShelf title="Music, podcasts & audiobooks" items={audio} href="/african-audio" linkLabel="Explore audio" />

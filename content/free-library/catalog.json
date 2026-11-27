@@ -1,0 +1,96 @@
+[
+  {
+    "id": "a-very-tall-man",
+    "title": "A very tall man",
+    "author": "Cornelius Gulere",
+    "language": "English",
+    "category": "African stories",
+    "description": "A man finds his own ways to fit a world that feels too small. An illustrated African story for young readers.",
+    "cover": "/free-library/covers/0001.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0001/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "attribution": "A very tall man. Written by Cornelius Gulere; illustrated by Catherine Groenewald. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; original wording retained. Narration by Darshan Soni, via Storybooks Canada, under the story’s CC BY 3.0 license.",
+    "narrator": "Darshan Soni",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0001_a-very-tall-man.md",
+      "sha256": "4fbf2cccbea358933c9960229d2fc509cdd26c6e483216be80c6b20afb2e869c",
+      "media": "https://www.storybookscanada.ca/stories/en/0001/"
+    }
+  },
+  {
+    "id": "i-like-to-read",
+    "title": "I like to read!",
+    "author": "Letta Machoga",
+    "language": "English",
+    "category": "African stories",
+    "description": "A child discovers who can share a favourite book—and finds a way to enjoy it independently.",
+    "cover": "/free-library/covers/0087.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.storybookscanada.ca/stories/en/0087/",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "attribution": "I like to read!. Written by Letta Machoga; illustrated by Wiehan de Jager. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; original wording retained. Narration by Darshan Soni, via Storybooks Canada, under the story’s CC BY 3.0 license.",
+    "narrator": "Darshan Soni",
+    "regions": [],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0087_i-like-to-read.md",
+      "sha256": "841e2fb5dfce0ea030dd956be498a97a7d757e5aca189c5ff8930f65cf37ecd2",
+      "media": "https://www.storybookscanada.ca/stories/en/0087/"
+    }
+  },
+  {
+    "id": "i-like-to-read-tigrinya",
+    "title": "ምንባብ ይፈቱ እየ",
+    "author": "Letta Machoga",
+    "language": "Tigrinya",
+    "category": "African stories",
+    "description": "A Tigrinya picture story about discovering the pleasure of reading.",
+    "cover": "/free-library/covers/0087.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://www.africanstorybook.org/reader.php?id=18334&d=0&a=1",
+    "sourceName": "African Storybook / Storybooks Canada",
+    "attribution": "ምንባብ ይፈቱ እየ. Written by Letta Machoga; illustrated by Wiehan de Jager. Translation credited to Letta Machoga in the source. African Storybook, via Global African Storybook and Storybooks Canada. Licensed under CC BY 3.0. Layout adapted for AfroNarra; original wording retained.",
+    "regions": [],
+    "hasAudio": false,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/ti/0087_%E1%88%9D%E1%8A%95%E1%89%A3%E1%89%A5-%E1%8B%AD%E1%8D%88%E1%89%B1-%E1%8A%A5%E1%8B%A8.md",
+      "sha256": "008a23a3729592d494933eb96dcc9c77c49aabe2dc1f1de57f5f4eff4419014a",
+      "media": "https://www.storybookscanada.ca/stories/en/0087/"
+    }
+  },
+  {
+    "id": "aesops-fables",
+    "title": "Aesop’s Fables",
+    "author": "Aesop",
+    "language": "English",
+    "category": "Classics",
+    "description": "The complete 284 fables in V. S. Vernon Jones’s 1912 translation, with G. K. Chesterton’s introduction. Audio contains Volume 1: the introduction and fables 1–25; it is not a recording of the entire collection.",
+    "cover": "",
+    "license": "U.S. public domain; editorial contributions CC0",
+    "licenseUrl": "https://standardebooks.org/about/standard-ebooks-and-the-public-domain",
+    "sourceUrl": "https://standardebooks.org/ebooks/aesop/fables/v-s-vernon-jones",
+    "audioSourceUrl": "https://librivox.org/aesops-fables-volume-1-fables-1-25/",
+    "sourceName": "Standard Ebooks / LibriVox",
+    "narrator": "LibriVox volunteers (individual reader credits at source)",
+    "attribution": "Aesop; translated by V. S. Vernon Jones (1912), introduction by G. K. Chesterton. Edition prepared by Standard Ebooks; their contributions are dedicated under CC0. Audiobook Volume 1 by LibriVox volunteers, including Chip, Joplin James, Kristin LeMoine, worraps, Annie Coleman Rothenberg, Beth Dudek, Kara Shallenberg, Robert Garrison and Alice Elizabeth Still. Text and recording cleared for the United States only in this collection. Layout adapted for AfroNarra; wording retained.",
+    "regions": [
+      "US"
+    ],
+    "hasAudio": true,
+    "reviewedAt": "2026-11-27",
+    "provenance": {
+      "text": "https://raw.githubusercontent.com/standardebooks/aesop_fables_v-s-vernon-jones/2a45151132d3298009bce7ea4f31fe83124d4b12/src/epub/text/fables.xhtml",
+      "sha256": "774576141d851b0e356f43f7ca64039db64031bab0957986591442a3acad887d",
+      "audio": "https://librivox.org/aesops-fables-volume-1-fables-1-25/"
+    }
+  }
+]

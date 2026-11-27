@@ -4,6 +4,7 @@ import Link from 'next/link';
 import BuyerHeader from '@/components/buyer/BuyerHeader';
 import { useAuthStore } from '@/store/authStore';
 import { authenticatedPost } from '@/lib/firebase/request';
+import FreeTierCard from '@/components/free/FreeTierCard';
 
 export default function SubscriptionPage() {
   const user = useAuthStore(s => s.userProfile);
@@ -19,6 +20,7 @@ export default function SubscriptionPage() {
   }
   return <div className="min-h-screen bg-[#0e0e0e]"><BuyerHeader /><main className="max-w-xl mx-auto px-4 py-12 space-y-5 text-white">
     <h1 className="font-display text-3xl">Subscriptions</h1>
+    <FreeTierCard />
     <p className="text-[#aaa]">New subscriptions are currently unavailable. You can browse books, read available previews, and purchase titles individually.</p>
     {user?.subscriptionId && <div className="rounded-xl border border-[#333] p-5 space-y-3">
       <p>Your plan: {user.subscriptionPlan}</p>

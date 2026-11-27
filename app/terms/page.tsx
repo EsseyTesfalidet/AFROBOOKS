@@ -78,7 +78,7 @@ export default function TermsPage() {
                 A purchase gives you a personal, non-transferable license to read the book through
                 AfroNarra. A borrow or subscription provides access under the duration and
                 eligibility shown in the app. Neither transfers copyright or grants permission to
-                redistribute, resell, or bypass access controls, except where applicable law
+                redistribute, resell, or bypass access controls, except where the title’s stated open license or applicable law
                 permits.
               </p>
               <p>

@@ -7,9 +7,13 @@ import { captureReaderPosition, chapterPercent, localReaderPosition, newestReade
 import type { Chapter } from '@/types/book';
 import type { ReadingProgress } from '@/types/order';
 import { appHaptic } from '@/lib/app/haptics';
+import { authenticatedGet } from '@/lib/firebase/request';
+import { saveFreeProgress } from '@/lib/free/saved';
 
-export function useReaderSession(bookId: string, userId: string | null, hasAccess: boolean, layoutKey: string) {
-  const [chapters, setChapters] = useState<Chapter[]>([]);
+export type ReaderChapter = Pick<Chapter, 'id' | 'title' | 'content' | 'chapterNumber' | 'isPreview'>;
+export function useReaderSession(bookId: string, userId: string | null, hasAccess: boolean, layoutKey: string, publicChapters?: ReaderChapter[]) {
+  const [chapters, setChapters] = useState<ReaderChapter[]>([]);
+  const localOnly = publicChapters !== undefined;
   const [chapter, setChapter] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -40,7 +44,7 @@ export function useReaderSession(bookId: string, userId: string | null, hasAcces
     pendingRef.current = null;
     const version = ++writeVersion.current;
     // Serialize writes so an older chapter cannot finish saving after a new one.
-    writeQueue.current = writeQueue.current.then(() => saveReadingProgress(userId, bookId, progress)).then(() => {
+    writeQueue.current = writeQueue.current.then(() => localOnly ? saveFreeProgress(userId, bookId.replace(/^free-/,''), progress) : saveReadingProgress(userId, bookId, progress)).then(() => {
       if (mounted.current && version === writeVersion.current) setSaveError('');
     }).catch(() => {
       // A failed older write must never replace a newer queued reading position.
@@ -48,7 +52,7 @@ export function useReaderSession(bookId: string, userId: string | null, hasAcces
       if (!pendingRef.current) pendingRef.current = progress;
       if (mounted.current) setSaveError(savedLocally ? 'Your position is kept on this device. Account sync is unavailable.' : 'Your reading position could not be saved. You can keep reading and retry.');
     });
-  }, [bookId, userId, hasAccess]);
+  }, [bookId, userId, hasAccess, localOnly]);
 
   useEffect(() => {
     mounted.current = true;
@@ -66,8 +70,8 @@ export function useReaderSession(bookId: string, userId: string | null, hasAcces
   useEffect(() => {
     let active = true;
     Promise.all([
-      hasAccess ? getChapters(bookId) : getPreviewChapters(bookId),
-      userId && hasAccess ? getReadingProgress(userId, bookId).catch(() => {
+      publicChapters !== undefined ? Promise.resolve(publicChapters) : hasAccess ? getChapters(bookId) : getPreviewChapters(bookId),
+      userId && hasAccess ? (localOnly ? authenticatedGet<{progress:ReadingProgress|null}>(`/api/free?view=progress&id=${encodeURIComponent(bookId.replace(/^free-/,''))}`).then(value=>value.progress) : getReadingProgress(userId, bookId)).catch(() => {
         if (active) setSaveError('Account sync is unavailable. You can keep reading.');
         return null;
       }) : Promise.resolve(null),
@@ -81,7 +85,7 @@ export function useReaderSession(bookId: string, userId: string | null, hasAcces
     }).catch(() => { if (active) setLoadError('This chapter could not be loaded. Check your connection and try again.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [bookId, userId, hasAccess, attempt]);
+  }, [bookId, userId, hasAccess, attempt, publicChapters, localOnly]);
 
   const measure = useCallback((save = true) => {
     const scroller = scrollerRef.current; const body = bodyRef.current;

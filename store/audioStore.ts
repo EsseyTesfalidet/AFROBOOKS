@@ -1,9 +1,10 @@
 'use client';
 import { create } from 'zustand';
 import type { AudioTitle } from '@/types/audio';
-export interface AudioPlayback { title: AudioTitle; url: string; expiresAt: number; seconds: number; sessionId?: string | null; preview?: boolean; partId?: string; partStartSeconds?: number; expanded?: boolean; rate?: number; volume?: number }
+import type { FreeTrack } from '@/lib/free/catalog';
+export interface AudioPlayback { title: AudioTitle; url: string; expiresAt: number; seconds: number; sessionId?: string | null; preview?: boolean; partId?: string; partStartSeconds?: number; expanded?: boolean; rate?: number; volume?: number; publicSource?: { id: string; tracks: FreeTrack[]; attribution: string; sourceUrl: string; license: string; licenseUrl: string } }
 export interface QueueTitle { id: string; title: string; creator: string }
-export interface PreviousAudioTitle { id: string; title: string; creator: string; seconds: number }
+export interface PreviousAudioTitle { id: string; title: string; creator: string; seconds: number; publicPlayback?: AudioPlayback }
 export type SleepTimer = { mode: 'time'; deadline: number } | { mode: 'chapter'; titleId: string; position: number } | null;
 interface AudioState {
   playback: AudioPlayback | null; uid: string; queue: QueueTitle[]; sleep: SleepTimer; previousTitle: PreviousAudioTitle | null;

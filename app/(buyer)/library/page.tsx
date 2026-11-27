@@ -1,4 +1,5 @@
 'use client';
+import FreeSavedShelf from '@/components/free/FreeSavedShelf';
 import { ContinueEnjoying } from '@/components/experience/MediaShelves';
 import { useInstalledApp } from '@/hooks/useInstalledApp';
 import { publicationTitle, publicationLabel } from '@/lib/utils/publication';
@@ -176,7 +177,7 @@ export default function LibraryPage() {
             ))}
           </div>
         )}
-      </main>
+      <FreeSavedShelf /></main>
     </div>
   );
 }

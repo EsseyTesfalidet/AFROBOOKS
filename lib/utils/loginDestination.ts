@@ -5,7 +5,11 @@ export function communityReturnPath(requested: string | null): string | null {
 }
 
 export function publicReturnPath(requested: string | null): string | null {
-  return authorReturnPath(requested) ?? giftReturnPath(requested) ?? communityReturnPath(requested);
+  return freeReturnPath(requested) ?? authorReturnPath(requested) ?? giftReturnPath(requested) ?? communityReturnPath(requested);
+}
+
+export function freeReturnPath(requested: string | null) {
+  return requested && requested.trim() === requested && /^\/free(?:\/(?:read\/)?[a-z0-9-]{1,128})?$/.test(requested) ? requested : null;
 }
 
 export function authorReturnPath(requested: string | null): string | null {

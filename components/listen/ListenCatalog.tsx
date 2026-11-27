@@ -22,6 +22,7 @@ import { useDiscoveryLanguages } from '@/hooks/useDiscoveryLanguages';
 import { preferLanguages } from '@/lib/utils/languagePreference';
 import MobilePullToRefresh from '@/components/shared/MobilePullToRefresh';
 import './listen.css';
+import FreeTierCard from '@/components/free/FreeTierCard';
 interface Page { entries: AudioEntry[]; next: string | null; limited?: boolean }
 interface Detail { title: AudioTitle; canPlay: boolean; offer: PlayOffer | null }
 
@@ -48,6 +49,7 @@ function Catalog({ library = false }: { library?: boolean }) {
     <MobilePullToRefresh onRefresh={async () => { setExtra([]); setCursor(undefined); setError(''); setNotice(''); await resource.refresh(); }} />
     {library ? <LibraryFormatTabs active="audio" /> : <section className="listen-hero"><span className="listen-hero-mark" aria-hidden="true"><Headphones size={70} strokeWidth={1} /></span><p>Find your next favourite voice.</p><span>Discover African music, podcasts and audiobooks.</span></section>}
     {library&&<ContinueEnjoying/>}<Playlists/><LanguageChoices/>
+    {!library && <FreeTierCard />}
     <label className="listen-search"><Search size={19} /><input id="listen-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search audio, creators or languages" aria-label="Search loaded audio" /></label>
     <div className="listen-chips" aria-label="Audio categories">{['All', ...AUDIO_CATEGORIES].map(value => <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
     {(category === 'Music' || library) && <MusicPass onChanged={resource.retry} />}

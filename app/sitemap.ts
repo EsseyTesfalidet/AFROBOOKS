@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getAdminDb } from '@/lib/firebase/admin';
 import { PUBLIC_COLLECTIONS, matchesPublicCollection } from '@/lib/seo/collections';
+import { FREE_TITLES } from '@/lib/free/catalog';
 
 const BASE = 'https://afrobs.com';
 // Keep each catalog slice comfortably below Google's 50,000 URL sitemap cap.
@@ -32,6 +33,8 @@ function contentUrl(path: string, id: string) {
 
 const publicPages: SitemapRecord[] = [
   { url: BASE, changeFrequency: 'daily', priority: 1 },
+  { url: `${BASE}/free`, changeFrequency: 'weekly', priority: 0.8 },
+  ...FREE_TITLES.map(title => ({ url: `${BASE}/free/${title.id}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
   { url: `${BASE}/african-books`, changeFrequency: 'daily', priority: 0.9 },
   { url: `${BASE}/african-films`, changeFrequency: 'daily', priority: 0.9 },
   { url: `${BASE}/african-music`, changeFrequency: 'daily', priority: 0.9 },
