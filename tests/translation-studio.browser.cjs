@@ -13,7 +13,8 @@ async function main() {
   const image = 'data:image/jpeg;base64,' + (await require('sharp')({ create: { width: 300, height: 450, channels: 3, background: '#b39a66' } }).jpeg().toBuffer()).toString('base64');
   const states = new Map(), calls = [];
   const manifest = [{ index: 0, title: 'First chapter', firstPart: 0, lastPart: 0 }, { index: 1, title: 'Second chapter', firstPart: 1, lastPart: 1 }];
-  const key = (uid, source, language) => `${uid}:${source}:${language}`;
+  const key = (uid, source, language, model = 'gemini-3.5-flash-lite') => `${uid}:${source}:${language}:${model}`;
+  const initial = body => ({ sourceId: body.sourceId, language: body.language, modelId: body.modelId, title: 'ነዊሕ ሰብኣይ', editorCredit: 'AfroNarra editorial team', price: 25, version: 0, cursor: 0, totalParts: 2, reviewedChapters: [], edits: {}, samples: {}, bookId: null });
   const server = http.createServer(async (request, response) => {
     if (request.url === '/app.js') { response.setHeader('Content-Type', 'application/javascript'); return response.end(bundle.outputFiles[0].text); }
     if (request.url.startsWith('/fonts/')) { const file = 'public' + request.url; if (fs.existsSync(file)) return response.end(fs.readFileSync(file)); }
@@ -23,17 +24,20 @@ async function main() {
       if (!uid) { response.statusCode = 401; return json({ error: 'Sign in' }); }
       if (url.searchParams.get('view') === 'projects') return json({ projects: [...states.entries()].filter(([id]) => id.startsWith(uid + ':')).map(([, value]) => value) });
       if (request.method === 'GET') {
-        const project = states.get(key(uid, url.searchParams.get('sourceId'), url.searchParams.get('language'))) || null;
+        const sourceId = url.searchParams.get('sourceId'), language = url.searchParams.get('language'), model = url.searchParams.get('modelId') || 'gemini-3.5-flash-lite';
+        const project = states.get(key(uid, sourceId, language, model)) || null;
+        if (url.searchParams.get('view') === 'samples') { const part = Number(url.searchParams.get('part') || '0'); return json({ sourceText: 'A child has two books.', quotes: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'].map(modelId => ({ modelId, reservationUsd: .07 })), samples: [...states.values()].filter(item => item.sourceId === sourceId && item.language === language && states.get(key(uid, sourceId, language, item.modelId)) === item).flatMap(item => item.samples?.[part] ? [item.samples[part]] : []) }); }
         if (url.searchParams.get('view') === 'cover') return json({ url: project?.coverPath ? image : null });
         if (url.searchParams.has('chapter')) { const index = Number(url.searchParams.get('chapter')), saved = project?.edits?.[index]; return json({ index, title: saved?.title || 'ክፋል ' + (index + 1), sourceTitle: manifest[index].title, sourceText: 'A child has two books.\n\nShe walks home.', text: saved?.text || (project?.cursor > index ? 'እቲ ቆልዓ ክልተ መጻሕፍቲ ኣለዎ።' : ''), ready: project?.cursor > index, version: saved?.version || 0, reviewed: project?.reviewedChapters.includes(index), report: { blockers: 0, warnings: 0, issues: [] } }); }
-        return json({ project, chapters: manifest, sourceHash: 'a'.repeat(64), sourceWords: 1500, totalParts: 2, suggestedPrice: 25, generationAvailable: true, reason: 'Configured', restrictedSource: false, budget: { dailyRemaining: .2, monthlyRemaining: 4.9, dailyLimit: .25, monthlyLimit: 5 } });
+        return json({ project, modelId: model, estimate: { textUpperUsd: .14, sectionUpperUsd: .07, coverReservationUsd: .1 }, chapters: manifest, sourceHash: 'a'.repeat(64), sourceWords: 1500, totalParts: 2, suggestedPrice: 25, generationAvailable: true, reason: 'Configured', restrictedSource: false, budget: { dailyRemaining: .2, monthlyRemaining: 4.9, dailyLimit: .25, monthlyLimit: 5 } });
       }
       let raw = ''; for await (const chunk of request) raw += chunk; const body = JSON.parse(raw); assert.equal(body.expectedUid, uid);
-      const id = key(uid, body.sourceId, body.language);
+      const id = key(uid, body.sourceId, body.language, body.modelId);
       let project = states.get(id);
+      if (body.action === 'sample') { project ||= initial(body); project.samples[body.part] ||= { modelId: body.modelId, part: body.part, title: 'ሓድሽ ትርጉም', translatedText: 'እዚ ናይ ገምጋም ጽሑፍ እዩ።', sourceText: 'A child has two books.', createdAt: Date.now(), costUsd: .002, warnings: [] }; states.set(id, project); return json({ sample: project.samples[body.part], cached: false }); }
       if (body.action === 'generate') {
         assert.equal(body.consent, true); await new Promise(resolve => setTimeout(resolve, 350));
-        project ||= { sourceId: body.sourceId, language: body.language, title: 'ነዊሕ ሰብኣይ', editorCredit: 'AfroNarra editorial team', price: 25, version: 0, cursor: 0, totalParts: 2, reviewedChapters: [], edits: {}, bookId: null };
+        project ||= initial(body);
         assert.equal(body.expectedCursor, project.cursor); project.cursor++; project.version++; states.set(id, project); return json({ cursor: project.cursor, totalParts: 2 });
       }
       assert.ok(project); project.version++;
@@ -56,6 +60,14 @@ async function main() {
     await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.equal(calls.length, 0);
     for (const role of ['buyer', 'seller', 'both']) { await page.evaluate(role => window.login('reader', role), role); await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.equal(calls.length, 0); }
     await page.evaluate(() => window.login('alice'));
+    await page.getByRole('button', { name: 'Test selected model', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Test selected model', exact: true }).click();
+    await page.getByRole('region', { name: 'Model sample comparison', exact: true }).getByRole('heading', { name: 'Gemini 3.8 Flash', exact: true }).waitFor();
+    const modelChoice = page.getByRole('combobox', { name: /Translation model/ });
+    await modelChoice.selectOption('gemini-3.1-pro-preview'); await page.getByRole('button', { name: 'Test selected model', exact: true }).click();
+    await page.getByRole('region', { name: 'Model sample comparison', exact: true }).getByRole('heading', { name: 'Gemini 3.1 Pro Preview', exact: true }).waitFor();
+    assert.equal(await page.getByRole('region', { name: 'Model sample comparison', exact: true }).getByRole('article').count(), 2);
+    await modelChoice.selectOption('gemini-3.8-flash'); await page.getByRole('button', { name: 'Open saved sample · no AI charge', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Generate book draft', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Generate book draft', exact: true }).click();
     await page.getByRole('button', { name: 'Pause generation', exact: true }).click();
@@ -80,7 +92,7 @@ async function main() {
     await page.reload(); await page.evaluate(() => window.login('alice')); await page.waitForFunction(() => document.querySelector('textarea')?.value.includes('ብኣዳላዊ'));
     await page.evaluate(() => window.login('bob')); await page.getByRole('button', { name: 'Generate book draft', exact: true }).waitFor(); assert.equal(await text.inputValue(), '');
     await page.evaluate(() => window.login(null)); await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.ok(!(await page.textContent('body')).includes('ብኣዳላዊ'));
-    assert.deepEqual(errors, []); console.log('PASS admin-only automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
+    assert.deepEqual(errors, []); console.log('PASS admin model selection, side-by-side cached samples, automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -4,7 +4,7 @@ const { NextRequest } = require('next/server');
 const sharp = require('sharp');
 
 test('admin generates whole books, preserves edits, reviews chapters, creates private covers, researches prices and publishes platform editions', async () => {
-  const states = new Map(), files = new Map(); let sourceReads = 0, generationCalls = 0, coverCalls = 0, mode = 'ok', pause = null;
+  const states = new Map(), files = new Map(), providerRequests = []; let sourceReads = 0, generationCalls = 0, coverCalls = 0, mode = 'ok', pause = null;
   const fixtureArt = await sharp({ create: { width: 900, height: 1350, channels: 3, background: '#725937' } }).png().toBuffer();
   const snap = key => ({ id: key.split('/').at(-1), ref: db.doc(key), exists: states.has(key), data: () => states.get(key) });
   function collection(prefix, filters = [], limit = Infinity) {
@@ -36,6 +36,7 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
     if (url.startsWith('https://www.googleapis.com/books/')) return new Response(JSON.stringify({ items: [{ id: 'retail_book_123', volumeInfo: { title: 'Comparable ebook' }, saleInfo: { retailPrice: { amount: 1.99, currencyCode: 'USD' } } }] }));
     assert.equal(new URL(url).hostname, 'generativelanguage.googleapis.com'); assert.equal(options.headers['x-goog-api-key'], 'fixture-key'); assert.ok(!url.includes('fixture-key'));
     const body = JSON.parse(options.body);
+    providerRequests.push({ url, body });
     if (url.includes('flash-lite-image')) { coverCalls++; return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ inlineData: { mimeType: 'image/png', data: fixtureArt.toString('base64') } }] } }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 1120 } })); }
     generationCalls++; if (pause) await pause;
     const input = JSON.parse(body.contents[0].parts[0].text), targetTi = input.targetLanguage === 'Tigrinya' || input.targetLanguage === 'Amharic';
@@ -51,7 +52,7 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
   } }] });
   const loaded = { exports: {} }; vm.runInNewContext(bundle.outputFiles[0].text, { module: loaded, exports: loaded.exports, require: createRequire(path.resolve('package.json')), fixture, process: { ...process, env }, fetch, console, Buffer, URL, URLSearchParams, AbortSignal, setTimeout, clearTimeout });
   const { GET, POST, sourceBookParts, joinTranslationBlocks, platformTranslationRevenue } = loaded.exports;
-  const get = (uid, sourceId = 'a-very-tall-man', language = 'ti', extra = '', country = 'US') => GET(new NextRequest(`https://afrobs.com/api/admin/translations?sourceId=${sourceId}&language=${language}${extra}`, { headers: { ...(uid ? { authorization: 'Bearer ' + uid } : {}), ...(country ? { 'x-vercel-ip-country': country } : {}) } }));
+  const get = (uid, sourceId = 'a-very-tall-man', language = 'ti', extra = '', country = 'US', modelId = 'gemini-3.5-flash-lite') => GET(new NextRequest(`https://afrobs.com/api/admin/translations?sourceId=${sourceId}&language=${language}&modelId=${modelId}${extra}`, { headers: { ...(uid ? { authorization: 'Bearer ' + uid } : {}), ...(country ? { 'x-vercel-ip-country': country } : {}) } }));
   const post = (action, extra = {}, uid = 'alice', sourceId = 'a-very-tall-man', language = 'ti', origin = 'https://afrobs.com') => POST(new NextRequest('https://afrobs.com/api/admin/translations', { method: 'POST', headers: { authorization: 'Bearer ' + uid, 'content-type': 'application/json', origin, 'x-vercel-ip-country': 'US' }, body: JSON.stringify({ action, sourceId, language, expectedUid: uid, ...extra }) }));
   const workspace = async (sourceId = 'a-very-tall-man', language = 'ti') => (await get('alice', sourceId, language)).json();
   assert.equal((await get()).status, 401); for (const uid of ['reader', 'creator']) assert.equal((await get(uid)).status, 403); assert.equal(sourceReads, 0);
@@ -104,11 +105,38 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
   assert.equal(approvedClassic.status, 200); const classicEdition = await approvedClassic.json();
   assert.equal(platformTranslationRevenue(states.get('platformBookRevenue/' + classicEdition.bookId), 'alice').recipient, 'platform');
   assert.equal((await get('alice', classic, 'ti', '', 'ER')).status, 403, 'even cached source access retains its original territory check');
+  const pro = 'gemini-3.1-pro-preview', flash = 'gemini-3.8-flash';
+  assert.equal((await get('alice', 'a-very-tall-man', 'ti', '', 'US', 'untrusted-model')).status, 400);
+  assert.equal((await post('sample', { modelId: 'https://untrusted.example', part: 0, consent: true })).status, 400);
+  assert.equal((await post('sample', { modelId: pro, part: 0, consent: false })).status, 400);
+  assert.equal((await post('sample', { modelId: pro, part: 200, consent: true })).status, 400);
+  const proBefore = await (await get('alice', 'a-very-tall-man', 'ti', '', 'US', pro)).json(); assert.equal(proBefore.project, null);
+  assert.ok(proBefore.estimate.textUpperUsd > w.estimate.textUpperUsd);
+  const testsBefore = generationCalls;
+  const tested = await post('sample', { modelId: pro, part: 0, consent: true }); assert.equal(tested.status, 200);
+  const sample = await tested.json(); assert.equal(sample.cached, false); assert.equal(sample.sample.modelId, pro); assert.equal(sample.sample.costUsd, .0026);
+  assert.ok(providerRequests.at(-1).url.includes('/' + pro + ':generateContent')); assert.equal(providerRequests.at(-1).body.generationConfig.thinkingConfig.thinkingLevel, 'LOW');
+  assert.equal((await post('sample', { modelId: pro, part: 0, consent: true })).status, 200); assert.equal(generationCalls, testsBefore + 1, 'opening a saved sample never calls the model again');
+  const sampleList = await (await get('alice', 'a-very-tall-man', 'ti', '&view=samples&part=0', 'US', flash)).json(); assert.equal(sampleList.samples.length, 1); assert.equal(sampleList.samples[0].modelId, pro);
+  assert.equal((await (await get('bob', 'a-very-tall-man', 'ti', '&view=samples&part=0', 'US', pro)).json()).samples.length, 0);
+  const proAfter = await (await get('alice', 'a-very-tall-man', 'ti', '', 'US', pro)).json(); assert.equal(proAfter.project.cursor, 0); assert.equal(proAfter.project.bookId, null); assert.equal(proAfter.project.reviewedChapters.length, 0);
+  assert.equal((await post('generate', { modelId: pro, expectedCursor: 0, consent: true })).status, 200);
+  assert.equal((await (await get('alice')).json()).project.id, w.project.id, 'the legacy draft is reopened at its existing ID');
+  assert.match((await (await get('alice', 'a-very-tall-man', 'ti', '&chapter=0')).json()).text, /ብኣዳላዊ/);
   const long = await workspace('anansi-and-wisdom', 'fr'); assert.ok(long.totalParts > 2);
   const generatedBeforeLong = generationCalls; assert.equal((await post('generate', { expectedCursor: 0, consent: true }, 'alice', 'anansi-and-wisdom', 'fr')).status, 200);
   const resumed = await workspace('anansi-and-wisdom', 'fr'); assert.equal(resumed.project.cursor, 1); assert.equal(generationCalls, generatedBeforeLong + 1);
   const day = [...states.keys()].find(key => key.startsWith('translationUsage/day-')); states.set(day, { reserved: 250000 });
   assert.equal((await post('generate', { expectedCursor: 1, consent: true }, 'alice', 'anansi-and-wisdom', 'fr')).status, 429); assert.equal((await workspace('anansi-and-wisdom', 'fr')).project.cursor, 1);
+  const beforeBlockedSample = generationCalls;
+  assert.equal((await post('sample', { modelId: flash, part: 0, consent: true })).status, 429); assert.equal(generationCalls, beforeBlockedSample);
+  assert.equal((await post('sample', { modelId: pro, part: 0, consent: true })).status, 200, 'cached samples open even when no new AI budget remains');
+  states.set(day, { reserved: 0 });
+  assert.equal((await post('generate', { expectedCursor: 1, consent: true }, 'alice', 'anansi-and-wisdom', 'fr')).status, 200);
+  const continuity = JSON.parse(providerRequests.at(-1).body.contents[0].parts[0].text).continuityContext;
+  assert.ok(continuity.source.length > 0); assert.ok(continuity.translation.length > 0); assert.ok(continuity.translation.length <= 400);
+  const monthly = [...states.keys()].find(key => key.startsWith('translationUsage/month-')); states.set(monthly, { reserved: 5000000 });
+  assert.equal((await post('sample', { modelId: flash, part: 0, consent: true })).status, 429);
   const original = 'A paragraph with preserved words and punctuation. '.repeat(80), split = sourceBookParts({ chapters: [{ id: 'long', title: 'Long', content: '<p>' + original + '</p><p>Next paragraph.</p>' }], tracks: [] });
   const joined = joinTranslationBlocks(split.parts.flatMap(part => part.blocks), block => block.text); assert.equal(joined, original.trim() + '\n\nNext paragraph.');
   assert.equal([...states.keys()].some(key => /^(orders|library|payouts)\//.test(key)), false, 'draft generation and publishing never charge or transfer money');

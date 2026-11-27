@@ -7,10 +7,11 @@ import { translationLanguage, translationTitleProblem } from '@/lib/translations
 import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationProject } from '@/lib/translations/adminTypes';
 import { reviewTranslation } from '@/lib/translations/review';
 import { adminTranslationSource, joinTranslationBlocks } from './adminTranslationSource';
-import { generationRequest, generationReservation, generateTranslationPart, TRANSLATION_BUDGET, GEMINI_MODEL, type GeneratedTranslation } from './adminTranslationGemini';
+import { generationRequest, generationReservation, generateTranslationPart, TRANSLATION_BUDGET, type GeneratedTranslation } from './adminTranslationGemini';
 import { geminiAvailability } from './translationGemini';
 import { WatchError } from './watchErrors';
 import type { AuthenticatedRequestUser } from './auth';
+import { LEGACY_TRANSLATION_MODEL, translationModel, translationModelRates, type TranslationModelId } from '@/lib/translations/models';
 
 export function translationAdministrator(actor: AuthenticatedRequestUser) {
   if (actor.role !== 'admin') throw new WatchError(403, 'Administrator access is required for translations.');
@@ -20,37 +21,41 @@ export async function savedAdminTranslations(actor: AuthenticatedRequestUser) {
   const docs = await (await getAdminDb()).collection('adminTranslationProjects').where('ownerUid', '==', actor.uid).limit(500).get();
   return { projects: docs.docs.map(doc => {
     const value = doc.data() as TranslationProject;
-    return { sourceId: value.sourceId, language: value.language, title: value.title, cursor: value.cursor, totalParts: value.totalParts,
+    return { sourceId: value.sourceId, language: value.language, modelId: value.modelId || LEGACY_TRANSLATION_MODEL, title: value.title, cursor: value.cursor, totalParts: value.totalParts,
       chapterCount: value.chapterCount, reviewedCount: value.reviewedChapters.length, bookId: value.bookId, updatedAt: value.updatedAt };
   }).sort((a, b) => b.updatedAt - a.updatedAt) };
 }
-export const adminTranslationSelection = z.object({ sourceId: z.string().regex(/^[a-z0-9-]{1,100}$/), language: z.string().max(10) }).strict();
+const selectedModel = z.enum(['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite']).default(LEGACY_TRANSLATION_MODEL);
+export const adminTranslationSelection = z.object({ sourceId: z.string().regex(/^[a-z0-9-]{1,100}$/), language: z.string().max(10), modelId: selectedModel }).strict();
 const expectedAccount = z.string().min(1).max(128);
 export const adminTranslationAction = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('generate'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, expectedCursor: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
-  z.object({ action: z.literal('save'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(300), text: z.string().max(200000) }).strict(),
-  z.object({ action: z.literal('review'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), confirmed: z.literal(true) }).strict(),
-  z.object({ action: z.literal('cover'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, consent: z.literal(true), regenerate: z.boolean().default(false) }).strict(),
-  z.object({ action: z.literal('price'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount }).strict(),
-  z.object({ action: z.literal('details'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999) }).strict(),
-  z.object({ action: z.literal('publish'), sourceId: z.string(), language: z.string(), expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999), rightsConfirmed: z.literal(true), rightsEvidence: z.string().trim().max(2000).default('') }).strict(),
+  z.object({ action: z.literal('sample'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, part: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
+  z.object({ action: z.literal('generate'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedCursor: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
+  z.object({ action: z.literal('save'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(300), text: z.string().max(200000) }).strict(),
+  z.object({ action: z.literal('review'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), confirmed: z.literal(true) }).strict(),
+  z.object({ action: z.literal('cover'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, consent: z.literal(true), regenerate: z.boolean().default(false) }).strict(),
+  z.object({ action: z.literal('price'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount }).strict(),
+  z.object({ action: z.literal('details'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999) }).strict(),
+  z.object({ action: z.literal('publish'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999), rightsConfirmed: z.literal(true), rightsEvidence: z.string().trim().max(2000).default('') }).strict(),
 ]);
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const partId = (index: number) => `part-${String(index).padStart(5, '0')}`;
-export async function translationContext(actor: AuthenticatedRequestUser, selection: { sourceId: string; language: string }, country: string | null) {
-  translationAdministrator(actor); adminTranslationSelection.parse({ sourceId: selection.sourceId, language: selection.language });
+export async function translationContext(actor: AuthenticatedRequestUser, selection: { sourceId: string; language: string; modelId?: string }, country: string | null) {
+  translationAdministrator(actor); const parsed = adminTranslationSelection.parse({ sourceId: selection.sourceId, language: selection.language, modelId: selection.modelId });
+  const model = translationModel(parsed.modelId)!;
   const language = translationLanguage(selection.language);
   if (!language) throw new WatchError(400, 'Choose a supported translation language.');
   const source = await adminTranslationSource(selection.sourceId, country);
   if (source.title.language === language.name) throw new WatchError(400, 'Choose a language different from the original book.');
-  const id = digest(`${actor.uid}:${selection.sourceId}:${language.code}:${source.sourceHash}`).slice(0, 40);
+  const id = translationProjectId(actor.uid, selection.sourceId, language.code, source.sourceHash, model.id);
   const db = await getAdminDb(), ref = db.doc(`adminTranslationProjects/${id}`);
   const project = (await ref.get()).data() as TranslationProject | undefined;
-  return { db, ref, project, id, source, language };
+  return { db, ref, project, id, source, language, model };
 }
+export const translationProjectId = (uid: string, sourceId: string, language: string, sourceHash: string, model: TranslationModelId) => digest(`${uid}:${sourceId}:${language}:${sourceHash}${model === LEGACY_TRANSLATION_MODEL ? '' : ':' + model}`).slice(0, 40);
 export type TranslationContext = Awaited<ReturnType<typeof translationContext>>;
 type Context = TranslationContext;
-function budgetRefs(db: Firestore) {
+export function budgetRefs(db: Firestore) {
   const date = new Date().toISOString();
   return { day: db.doc(`translationUsage/day-${date.slice(0, 10)}`), month: db.doc(`translationUsage/month-${date.slice(0, 7)}`) };
 }
@@ -58,9 +63,25 @@ export async function adminTranslationWorkspace(context: Context, actor: Authent
   const { source, project, db } = context, { day, month } = budgetRefs(db);
   const [daily, monthly] = await Promise.all([day.get(), month.get()]);
   const availability = geminiAvailability(actor);
-  return { project: project || null, sourceHash: source.sourceHash, sourceWords: source.words, chapters: source.chapters, totalParts: source.parts.length, suggestedPrice: source.suggestedPrice,
+  const quotes = source.parts.map(part => generationReservation(generationRequest(source.title, part, source.chapters.filter(chapter => part.blocks.some(block => block.chapter === chapter.index)), context.language.code, context.model.id), context.model.id) + Math.ceil(4096 * translationModelRates(context.model.id).input));
+  return { project: project || null, modelId: context.model.id, estimate: { textUpperUsd: quotes.reduce((sum, value) => sum + value, 0) / 1e6, sectionUpperUsd: Math.max(...quotes) / 1e6, coverReservationUsd: .1 }, sourceHash: source.sourceHash, sourceWords: source.words, chapters: source.chapters, totalParts: source.parts.length, suggestedPrice: source.suggestedPrice,
     generationAvailable: availability.aiAvailable, reason: availability.aiAvailable ? 'Gemini can draft the book and cover when you start generation.' : availability.aiReason, restrictedSource: source.title.regions.length > 0,
     budget: { dailyRemaining: Math.max(0, TRANSLATION_BUDGET.daily - (daily.data()?.reserved || 0)) / 1e6, monthlyRemaining: Math.max(0, TRANSLATION_BUDGET.monthly - (monthly.data()?.reserved || 0)) / 1e6, dailyLimit: TRANSLATION_BUDGET.daily / 1e6, monthlyLimit: TRANSLATION_BUDGET.monthly / 1e6 } };
+}
+export function initialTranslationProject(context: Context, actor: AuthenticatedRequestUser): TranslationProject {
+  return { id: context.id, ownerUid: actor.uid, sourceId: context.source.title.id, sourceHash: context.source.sourceHash, language: context.language.code, modelId: context.model.id,
+    cursor: 0, totalParts: context.source.parts.length, chapterCount: context.source.chapters.length, version: 0, title: context.source.title.title,
+    editorCredit: 'AfroNarra editorial team', price: context.source.suggestedPrice, reviewedChapters: [], bookId: null, publishedVersion: null, updatedAt: Date.now() };
+}
+export async function translationPartRequest(context: Context, index: number) {
+  const part = context.source.parts[index];
+  if (!part) throw new WatchError(400, 'Choose an available source section.');
+  let continuity = null;
+  if (index > 0) {
+    const previous = (await context.ref.collection('parts').doc(partId(index - 1)).get()).data()?.translation as GeneratedTranslation | undefined;
+    continuity = { source: context.source.parts[index - 1].blocks.map(block => block.text).join('\n').slice(-400), translation: previous?.blocks.map(block => block.text).join('\n').slice(-400) || '' };
+  }
+  return generationRequest(context.source.title, part, context.source.chapters.filter(chapter => part.blocks.some(block => block.chapter === chapter.index)), context.language.code, context.model.id, continuity);
 }
 export async function adminTranslationChapter(context: Context, index: number): Promise<AdminTranslationChapter> {
   const { project, ref, source } = context, chapter = source.chapters[index];
@@ -87,11 +108,10 @@ export async function adminTranslationChapter(context: Context, index: number): 
 }
 export async function generateAdminTranslation(context: Context, actor: AuthenticatedRequestUser, expectedCursor: number) {
   if (!geminiAvailability(actor).aiAvailable) throw new WatchError(503, 'Gemini generation is not configured.');
-  const { db, ref, source, language, id } = context;
+  const { db, ref, source, model } = context;
   const part = source.parts[expectedCursor];
   if (!part) throw new WatchError(409, 'This book draft is already complete. Reload to review it.');
-  const headings = source.chapters.filter(chapter => part.blocks.some(block => block.chapter === chapter.index));
-  const body = generationRequest(source.title, part, headings, language.code), reservation = generationReservation(body);
+  const body = await translationPartRequest(context, expectedCursor), reservation = generationReservation(body, model.id);
   if (reservation > TRANSLATION_BUDGET.request) throw new WatchError(422, 'This section exceeds the generation cost limit.');
   const { day, month } = budgetRefs(db), lease = randomUUID(), call = ref.collection('requests').doc(lease);
   await db.runTransaction(async tx => {
@@ -101,21 +121,19 @@ export async function generateAdminTranslation(context: Context, actor: Authenti
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'Gemini is already translating this section. Wait for it to finish.');
     const d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
     if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw new WatchError(429, 'The translation budget is reached. Completed sections are saved; resume when the budget resets.');
-    const initial: TranslationProject = { id, ownerUid: actor.uid, sourceId: source.title.id, sourceHash: source.sourceHash, language: language.code,
-      cursor: 0, totalParts: source.parts.length, chapterCount: source.chapters.length, version: 0, title: source.title.title,
-      editorCredit: 'AfroNarra editorial team', price: source.suggestedPrice, reviewedChapters: [], bookId: null, publishedVersion: null, updatedAt: Date.now() };
+    const initial = initialTranslationProject(context, actor);
     tx.set(ref, { ...(old || initial), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation });
     tx.create(call, { status: 'running', reserved: reservation, createdAt: Date.now() });
   });
   try {
-    const result = await generateTranslationPart(body, part);
+    const result = await generateTranslationPart(body, part, model.id);
     await db.runTransaction(async tx => {
       const [current, request, daily, monthly] = await tx.getAll(ref, call, day, month);
       const old = current.data();
       if (!old || old.lease !== lease || old.cursor !== expectedCursor || request.data()?.status !== 'running') throw Error('Generation reservation changed');
       const used = result.measuredCost !== null && result.measuredCost <= reservation ? result.measuredCost : reservation;
-      tx.set(ref.collection('parts').doc(partId(expectedCursor)), { index: expectedCursor, translation: result.translation, model: GEMINI_MODEL, createdAt: Date.now() });
+      tx.set(ref.collection('parts').doc(partId(expectedCursor)), { index: expectedCursor, translation: result.translation, model: model.id, createdAt: Date.now() });
       tx.update(ref, { cursor: expectedCursor + 1, version: old.version + 1, title: expectedCursor === 0 ? result.translation.title : old.title, lease: null, leaseUntil: 0, budgetUsedUsd: Math.max(0, Number(old.budgetUsedUsd || 0) - (reservation - used) / 1e6), updatedAt: Date.now() });
       tx.update(call, { status: 'complete', used, finishedAt: Date.now() });
       // Validated provider usage settles a successful reservation once. Unknown
@@ -215,7 +233,7 @@ export async function publishAdminTranslation(context: Context, actor: Authentic
       wordCount: chapter.text.split(/[\s፡]+/u).length, isPreview: index === 0 && chapters.length > 1, isLocked: index > 0 || chapters.length === 1, createdAt: now, updatedAt: now,
     }));
     tx.set(policyRef, { version: 2, recipient: 'platform', kind: 'translation', ownerUid: actor.uid, sourceId: source.title.id, sourceHash: source.sourceHash, draftVersion: data.version,
-      language: language.code, rightsScope: 'worldwide', rightsEvidence: input.rightsEvidence, rightsApprovedBy: actor.uid, editorCredit: input.editorCredit, humanReviewConfirmedBy: actor.uid, humanReviewConfirmedAt: now });
+      language: language.code, translationModel: context.model.id, translationProjectId: context.id, rightsScope: 'worldwide', rightsEvidence: input.rightsEvidence, rightsApprovedBy: actor.uid, editorCredit: input.editorCredit, humanReviewConfirmedBy: actor.uid, humanReviewConfirmedAt: now });
     tx.update(ref, { bookId, title: input.title, editorCredit: input.editorCredit, price: input.price, version: data.version + 1, publishedVersion: data.version + 1, updatedAt: Date.now() });
     return { bookId };
   }); } catch (error) { await bucket.file(coverPath).delete({ ignoreNotFound: true }).catch(() => undefined); throw error; }

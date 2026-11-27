@@ -5,6 +5,7 @@ import { watchRateLimit } from '@/lib/server/watch';
 import { WatchError } from '@/lib/server/watchErrors';
 import { adminTranslationWorkspace, adminTranslationAction, adminTranslationChapter, translationContext, translationAdministrator, generateAdminTranslation, saveAdminChapter, reviewAdminChapter, publishAdminTranslation, saveAdminTranslationDetails, savedAdminTranslations } from '@/lib/server/adminTranslations';
 import { generateAdminCover, researchTranslationPrice, adminCoverPreview } from '@/lib/server/adminTranslationAssets';
+import { adminTranslationSamples, generateAdminTranslationSample } from '@/lib/server/adminTranslationSamples';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -21,7 +22,8 @@ export async function GET(request: NextRequest) {
     const actor = await watchActor(request); translationAdministrator(actor); await watchRateLimit(actor, 'admin-translation-read', 120);
     const params = request.nextUrl.searchParams;
     if (params.get('view') === 'projects') return watchJson(await savedAdminTranslations(actor));
-    const context = await translationContext(actor, { sourceId: params.get('sourceId') || '', language: params.get('language') || 'ti' }, country(request));
+    const context = await translationContext(actor, { sourceId: params.get('sourceId') || '', language: params.get('language') || 'ti', modelId: params.get('modelId') || undefined }, country(request));
+    if (params.get('view') === 'samples') { const part = Number(params.get('part') || '0'); if (!Number.isSafeInteger(part) || part < 0) throw new WatchError(400, 'Choose a sample section.'); return watchJson(await adminTranslationSamples(context, actor, part)); }
     if (params.get('view') === 'cover') return watchJson(await adminCoverPreview(context));
     if (params.has('chapter')) { const chapter = Number(params.get('chapter')); if (!Number.isSafeInteger(chapter) || chapter < 0) throw new WatchError(400, 'Choose a chapter.'); return watchJson(await adminTranslationChapter(context, chapter)); }
     return watchJson(await adminTranslationWorkspace(context, actor));
@@ -34,6 +36,7 @@ export async function POST(request: NextRequest) {
     if (input.expectedUid !== actor.uid) throw new WatchError(409, 'Your account changed. Reopen this translation.');
     const context = await translationContext(actor, input, country(request));
     switch (input.action) {
+      case 'sample': return watchJson(await generateAdminTranslationSample(context, actor, input.part));
       case 'generate': return watchJson(await generateAdminTranslation(context, actor, input.expectedCursor));
       case 'save': await saveAdminChapter(context, input); return watchJson({ saved: true });
       case 'review': await reviewAdminChapter(context, input); return watchJson({ reviewed: true });

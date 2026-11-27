@@ -1,5 +1,6 @@
 import type { TranslationLanguage } from './languages';
 import type { TranslationReport } from './review';
+import type { TranslationModelId } from './models';
 
 export interface TranslationProject {
   id: string; ownerUid: string; sourceId: string; sourceHash: string; language: TranslationLanguage;
@@ -9,6 +10,7 @@ export interface TranslationProject {
   coverArtPath?: string; coverPath?: string; coverModel?: string;
   priceResearch?: TranslationPriceResearch;
   budgetUsedUsd?: number;
+  modelId?: TranslationModelId;
 }
 export interface TranslationPriceResearch {
   checkedAt: number; suggestedPrice: number; explanation: string;
@@ -20,7 +22,13 @@ export interface AdminTranslationWorkspace {
   project: TranslationProject | null; sourceHash: string; sourceWords: number;
   chapters: TranslationChapterSummary[]; totalParts: number; suggestedPrice: number;
   generationAvailable: boolean; reason: string; restrictedSource: boolean;
+  modelId: TranslationModelId;
+  estimate: { textUpperUsd: number; sectionUpperUsd: number; coverReservationUsd: number };
   budget: { dailyRemaining: number; monthlyRemaining: number; dailyLimit: number; monthlyLimit: number };
+}
+export interface TranslationSample {
+  modelId: TranslationModelId; part: number; title: string; sourceText: string; translatedText: string;
+  createdAt: number; costUsd: number; warnings: string[];
 }
 export interface AdminTranslationChapter {
   index: number; title: string; sourceTitle: string; sourceText: string; text: string;

@@ -8,11 +8,14 @@ import { useAuthStore } from '@/store/authStore';
 import { authenticatedGet, authenticatedPost } from '@/lib/firebase/request';
 import { FREE_TITLES, type FreeTitle } from '@/lib/free/catalog';
 import { TRANSLATION_LANGUAGES, translationTitleProblem } from '@/lib/translations/languages';
-import type { AdminTranslationChapter, AdminTranslationWorkspace } from '@/lib/translations/adminTypes';
+import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationSample } from '@/lib/translations/adminTypes';
+import { DEFAULT_TRANSLATION_MODEL, LEGACY_TRANSLATION_MODEL, TRANSLATION_MODELS, TRANSLATION_PRICING_SOURCE, TRANSLATION_PRICING_CHECKED, translationModel, translationModelRates, type TranslationModelId } from '@/lib/translations/models';
 import './translation-studio.css';
 
 const endpoint = '/api/admin/translations';
 const money = (value: number) => `$${value.toFixed(2)}`;
+const smallCost = (value: number) => `$${value.toFixed(4)}`;
+type SampleResults = { sourceText: string; quotes: { modelId: TranslationModelId; reservationUsd: number }[]; samples: TranslationSample[] };
 const problem = (reason: unknown) => reason instanceof Error ? reason.message : 'This action could not be completed. Try again.';
 function priceCents(text: string) {
   if (!/^\d{1,2}(?:\.\d{0,2})?$/.test(text)) return null;
@@ -27,8 +30,9 @@ export default function TranslationStudio() {
 
 function TranslationPicker({ uid }: { uid: string }) {
   const [sourceId, setSourceId] = useState(FREE_TITLES[0].id), [language, setLanguage] = useState('ti');
+  const [modelId, setModelId] = useState<TranslationModelId>(DEFAULT_TRANSLATION_MODEL), [samplePart, setSamplePart] = useState(0);
   const [search, setSearch] = useState(''), [busy, setBusy] = useState(false), [dirty, setDirty] = useState(false);
-  const [saved, setSaved] = useState<{ sourceId: string; language: string; title: string; cursor: number; totalParts: number; bookId: string | null }[]>([]);
+  const [saved, setSaved] = useState<{ sourceId: string; language: string; modelId?: TranslationModelId; title: string; cursor: number; totalParts: number; bookId: string | null }[]>([]);
   useEffect(() => {
     if (busy) return;
     let active = true;
@@ -37,14 +41,14 @@ function TranslationPicker({ uid }: { uid: string }) {
   }, [uid, busy]);
   const source = FREE_TITLES.find(title => title.id === sourceId)!;
   const filtered = FREE_TITLES.filter(title => [title.title, title.author, title.category].join(' ').toLowerCase().includes(search.toLowerCase()));
-  function changeSelection(next: () => void) {
+  function changeSelection(next: () => void, keepSample = false) {
     if (dirty && !window.confirm('Discard unsaved edits and switch books? Save your changes first to keep them.')) return;
-    setDirty(false); next();
+    setDirty(false); if (!keepSample) setSamplePart(0); next();
   }
   return <main className="admin-page translation-workspace">
     <header className="translation-heading"><span><Languages size={26} /> Admin translations</span><h1>Give a free book a new language.</h1><p>Gemini drafts the whole book and cover. You edit, review and publish an affordable translated edition. The original stays free.</p></header>
     <ol className="translation-steps" aria-label="Translation workflow"><li><span>1</span> Choose a free book</li><li><span>2</span> Generate with Gemini</li><li><span>3</span> Edit &amp; review</li><li><span>4</span> Price &amp; publish</li></ol>
-    {saved.length > 0 && <details className="translation-panel translation-saved"><summary>Your saved translations ({saved.length})</summary><div>{saved.map((item, i) => <button type="button" key={`${item.sourceId}:${item.language}:${i}`} disabled={busy} onClick={() => changeSelection(() => { setSourceId(item.sourceId); setLanguage(item.language); })}><span>{item.title}</span><small>{TRANSLATION_LANGUAGES.find(value => value.code === item.language)?.name} · {item.bookId ? 'Published edition' : item.cursor === item.totalParts ? 'Ready for review' : `${item.cursor}/${item.totalParts} sections saved`}</small></button>)}</div></details>}
+    {saved.length > 0 && <details className="translation-panel translation-saved"><summary>Your saved translations ({saved.length})</summary><div>{saved.map((item, i) => <button type="button" key={`${item.sourceId}:${item.language}:${i}`} disabled={busy} onClick={() => changeSelection(() => { setSourceId(item.sourceId); setLanguage(item.language); setModelId(item.modelId || LEGACY_TRANSLATION_MODEL); })}><span>{item.title}</span><small>{TRANSLATION_LANGUAGES.find(value => value.code === item.language)?.name} · {translationModel(item.modelId || LEGACY_TRANSLATION_MODEL)?.name} · {item.bookId ? 'Published edition' : item.cursor === item.totalParts ? 'Ready for review' : `${item.cursor}/${item.totalParts} sections saved`}</small></button>)}</div></details>}
     <section className="translation-panel translation-picker" aria-labelledby="translation-original">
       <div><h2 id="translation-original">Start from your free collection</h2><p>{FREE_TITLES.length} original editions. The translated edition is a separate book for readers to buy once.</p></div>
       <label className="translation-search"><Search size={17} /><span className="sr-only">Find a free book</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a title or author…" /></label>
@@ -52,19 +56,21 @@ function TranslationPicker({ uid }: { uid: string }) {
       <label>Translate into<select disabled={busy} value={language} onChange={event => changeSelection(() => setLanguage(event.target.value))}>{TRANSLATION_LANGUAGES.filter(item => item.name !== source.language).map(item => <option key={item.code} value={item.code}>{item.name} · {item.nativeName}</option>)}</select></label>
       <p className="translation-original"><BookOpen size={16} />{source.language} original · {source.license}{source.regions.length > 0 ? ' · Territory restrictions apply' : ''}<a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">View source</a></p>
     </section>
-    <BookTranslation key={`${uid}:${sourceId}:${language}`} uid={uid} source={source} language={language} onBusy={setBusy} onDirty={setDirty} />
+    <section className="translation-panel translation-model-choice"><label>Translation model<select disabled={busy} value={modelId} onChange={event => changeSelection(() => setModelId(event.target.value as TranslationModelId), true)}>{TRANSLATION_MODELS.map(model => <option key={model.id} value={model.id}>{model.name} · {model.tier}</option>)}</select></label><p>{translationModel(modelId)?.description} Each model has its own saved draft. Choose a saved translation to reopen earlier work.</p></section>
+    <BookTranslation key={`${uid}:${sourceId}:${language}:${modelId}`} uid={uid} source={source} language={language} modelId={modelId} samplePart={samplePart} onSamplePart={setSamplePart} onBusy={setBusy} onDirty={setDirty} />
   </main>;
 }
 
-function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: string; source: FreeTitle; language: string; onBusy: (busy: boolean) => void; onDirty: (dirty: boolean) => void }) {
+function BookTranslation({ uid, source, language, modelId, samplePart, onSamplePart, onBusy, onDirty }: { uid: string; source: FreeTitle; language: string; modelId: TranslationModelId; samplePart: number; onSamplePart: (part: number) => void; onBusy: (busy: boolean) => void; onDirty: (dirty: boolean) => void }) {
   const [workspace, setWorkspace] = useState<AdminTranslationWorkspace | null>(null), [loading, setLoading] = useState(true);
   const [error, setError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState('');
   const [chapter, setChapter] = useState(0), [chapterDirty, setChapterDirty] = useState(false);
   const [title, setTitle] = useState(''), [credit, setCredit] = useState('AfroNarra editorial team'), [price, setPrice] = useState('');
   const [detailsDirty, setDetailsDirty] = useState(false), [rights, setRights] = useState(false), [rightsEvidence, setRightsEvidence] = useState('');
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
+  const [samples, setSamples] = useState<SampleResults | null>(null), [sampleError, setSampleError] = useState('');
   const alive = useRef(true), running = useRef(false), metadataEdited = useRef(false);
-  const query = `sourceId=${encodeURIComponent(source.id)}&language=${encodeURIComponent(language)}`;
+  const query = `sourceId=${encodeURIComponent(source.id)}&language=${encodeURIComponent(language)}&modelId=${encodeURIComponent(modelId)}`;
   const current = () => alive.current && useAuthStore.getState().firebaseUser?.uid === uid;
   useEffect(() => { alive.current = true; return () => { alive.current = false; running.current = false; }; }, []);
   useEffect(() => { onBusy(!!busy); return () => onBusy(false); }, [busy, onBusy]);
@@ -92,7 +98,13 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
     const leave = (event: BeforeUnloadEvent) => event.preventDefault(); window.addEventListener('beforeunload', leave);
     return () => window.removeEventListener('beforeunload', leave);
   }, [detailsDirty, chapterDirty]);
-  async function post(action: string, values: Record<string, unknown> = {}) { return authenticatedPost<Record<string, unknown>>(endpoint, { action, sourceId: source.id, language, expectedUid: uid, ...values }); }
+  async function loadSamples() { const data = await authenticatedGet<SampleResults>(`${endpoint}?${query}&view=samples&part=${samplePart}`); if (current()) setSamples(data); }
+  useEffect(() => {
+    let active = true;
+    authenticatedGet<SampleResults>(`${endpoint}?${query}&view=samples&part=${samplePart}`).then(data => { if (active && useAuthStore.getState().firebaseUser?.uid === uid) setSamples(data); }).catch(reason => { if (active) setSampleError(problem(reason)); });
+    return () => { active = false; };
+  }, [query, samplePart, uid]);
+  async function post(action: string, values: Record<string, unknown> = {}) { return authenticatedPost<Record<string, unknown>>(endpoint, { action, sourceId: source.id, language, modelId, expectedUid: uid, ...values }); }
   async function generateBook() {
     if (busy || !workspace?.generationAvailable) return;
     running.current = true; setBusy('generate'); setError(''); setMessage('Gemini is drafting your book. Every completed section is saved.');
@@ -121,14 +133,28 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
   const cents = priceCents(price), validPrice = cents !== null && cents >= (source.category === 'African stories' ? 10 : 50) && cents <= 999;
   const allGenerated = complete && !!project?.coverPath && !!project.priceResearch;
   const titleProblem = translationTitleProblem(title, language);
+  const rates = translationModelRates(modelId), sampleQuote = samples?.quotes.find(quote => quote.modelId === modelId)?.reservationUsd;
+  const cachedSample = samples?.samples.some(sample => sample.modelId === modelId);
   return <>
     {loading && <p role="status" className="translation-notice">Opening this translation workspace…</p>}
     {error && <div role="alert" className="translation-error">{error}<button type="button" disabled={!!busy} onClick={() => { setError(''); setLoading(true); void refresh().catch(reason => setError(problem(reason))).finally(() => setLoading(false)); }}>Reload saved progress</button></div>}
     {message && <p role="status" className="translation-notice">{message}</p>}
     {workspace && <>
+      <section className="translation-panel" aria-labelledby="translation-sample-title">
+        <p className="translation-kicker">Compare the wording before a whole book</p><h2 id="translation-sample-title">Test a one-page sample</h2>
+        <p>Translate up to about 1,800 source characters. Switch models to compare the same sample side by side, then ask a fluent reader to judge meaning and natural phrasing.</p>
+        <div className="translation-panel-heading translation-sample-controls"><label>Sample chapter<select value={samplePart} disabled={!!busy} onChange={event => { setSamples(null); setSampleError(''); onSamplePart(Number(event.target.value)); }}>{workspace.chapters.filter((item, index, all) => all.findIndex(other => other.firstPart === item.firstPart) === index).map(item => <option key={item.index} value={item.firstPart}>{item.index + 1}. {item.title}</option>)}</select></label><button type="button" className="translation-button" disabled={!!busy || !workspace.generationAvailable || sampleQuote === undefined || sampleQuote > .1} onClick={() => void operation('sample', async () => { await post('sample', { part: samplePart, consent: true }); await loadSamples(); }, 'Sample saved for comparison. It has not replaced or published a book.')}><Sparkles size={16} />{busy === 'sample' ? 'Testing model…' : cachedSample ? 'Open saved sample · no AI charge' : 'Test selected model'}</button></div>
+        <p className="translation-small">{sampleQuote !== undefined ? `This test reserves up to ${smallCost(sampleQuote)}. ` : ''}A saved sample opens without another AI call. Full-book generation uses separate requests. Nothing is published by a test.</p>
+        {sampleError && <p role="alert" className="translation-error">{sampleError}<button type="button" disabled={!!busy} onClick={() => { setSampleError(''); void loadSamples().catch(reason => setSampleError(problem(reason))); }}>Reload samples</button></p>}
+        {samples && <details className="translation-checks"><summary>Original sample</summary><div className="translation-source-text" lang={source.language === 'Tigrinya' ? 'ti' : 'en'}>{samples.sourceText}</div></details>}
+        {samples && samples.samples.length > 0 && <div className="translation-samples" role="region" aria-label="Model sample comparison">{samples.samples.map(sample => <article key={sample.modelId}><h3>{translationModel(sample.modelId)?.name}</h3><p className="translation-small">AI usage/reservation {smallCost(sample.costUsd)} · {new Date(sample.createdAt).toLocaleDateString()}</p><h4 lang={language}>{sample.title}</h4><div className="translation-source-text" lang={language}>{sample.translatedText}</div>{sample.warnings.length > 0 && <details className="translation-checks"><summary>{sample.warnings.length} checks to review</summary><ul>{sample.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></details>}</article>)}</div>}
+        <p className="translation-small">No model is automatically declared the best. Google Cloud Translation is another Tigrinya baseline to compare separately; it is not connected here.</p>
+      </section>
       <section className="translation-panel" aria-labelledby="generate-book-title">
         <div className="translation-panel-heading"><div><p className="translation-kicker">Gemini does the translation</p><h2 id="generate-book-title">Generate the complete book draft</h2><p>Text, original cover artwork and a suggested launch price. Nothing is published until you review and approve it.</p></div><div className="translation-actions">{busy === 'generate' ? <button type="button" className="translation-button" onClick={() => { running.current = false; setMessage('Pausing after the current section finishes…'); }}><Pause size={16} />Pause generation</button> : <button type="button" className="translation-button translation-primary" onClick={generateBook} disabled={!!busy || !workspace.generationAvailable || allGenerated}><Sparkles size={17} />{allGenerated ? 'Draft generated' : complete ? 'Finish cover & price' : project?.cursor ? 'Resume generation' : 'Generate book draft'}</button>}</div></div>
         <progress aria-label="Book generation progress" max={workspace.totalParts} value={project?.cursor || 0} />
+        {workspace.estimate && <p className="translation-small"><strong>{translationModel(modelId)?.name}</strong> · Text upper estimate {money(workspace.estimate.textUpperUsd)} for the entire book, plus a {money(workspace.estimate.coverReservationUsd)} cover reservation. Up to {smallCost(workspace.estimate.sectionUpperUsd)} per text section. Actual use is usually lower; failed calls may retain their reservation. Large books pause at the daily/monthly limit.</p>}
+        <p className="translation-small">Documented rates: ${rates.input} input / ${rates.output} output per million tokens, including thinking. <a href={TRANSLATION_PRICING_SOURCE} target="_blank" rel="noopener noreferrer">Pricing checked {TRANSLATION_PRICING_CHECKED}</a>. Taxes and usage outside this tool are excluded.</p>
         <div className="translation-progress-label"><span>{readyChapters}/{workspace.chapters.length} chapters generated · {reviewed} reviewed</span><span>{project?.cursor || 0}/{workspace.totalParts} sections saved</span></div>
         <p className="translation-small">Keep this tab open while Gemini works. Closing it pauses after the current section; reopen the book and resume later. Completed text and your edits are kept.</p>
         <div className="translation-budget"><span>AI budget available today <strong>{money(workspace.budget.dailyRemaining)}</strong></span><span>Monthly remaining <strong>{money(workspace.budget.monthlyRemaining)}</strong></span><span>Draft AI usage/reservations <strong>{money(project?.budgetUsedUsd || 0)}</strong></span></div>
@@ -137,7 +163,7 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
       </section>
       <section className="translation-panel" aria-labelledby="edit-book-title">
         <div className="translation-panel-heading"><div><p className="translation-kicker">Your editorial workspace</p><h2 id="edit-book-title">Edit and review Gemini’s translation</h2></div><label>Chapter<select aria-label="Translation chapter" value={chapter} onChange={event => { if (!chapterDirty || window.confirm('Discard unsaved chapter edits? Save first to keep them.')) { setChapterDirty(false); setChapter(Number(event.target.value)); } }}>{workspace.chapters.map(item => <option key={item.index} value={item.index}>{item.index + 1}. {item.title}{project?.reviewedChapters.includes(item.index) ? ' · Reviewed' : (project?.cursor || 0) > item.lastPart ? ' · Ready to edit' : ' · Waiting'}</option>)}</select></label></div>
-        <ChapterEditor key={chapter} uid={uid} query={query} sourceId={source.id} sourceLanguage={source.language === 'Tigrinya' ? 'ti' : 'en'} language={language} index={chapter} ready={(project?.cursor || 0) > workspace.chapters[chapter].lastPart} locked={busy === 'publish'} onDirty={setChapterDirty} onSaved={refresh} onNext={() => { if (chapter + 1 < workspace.chapters.length) setChapter(value => value + 1); }} />
+        <ChapterEditor key={chapter} uid={uid} query={query} sourceId={source.id} modelId={modelId} sourceLanguage={source.language === 'Tigrinya' ? 'ti' : 'en'} language={language} index={chapter} ready={(project?.cursor || 0) > workspace.chapters[chapter].lastPart} locked={busy === 'publish'} onDirty={setChapterDirty} onSaved={refresh} onNext={() => { if (chapter + 1 < workspace.chapters.length) setChapter(value => value + 1); }} />
       </section>
       {project && <section className="translation-panel" aria-labelledby="sell-edition-title">
         <p className="translation-kicker">Affordable reading · Platform revenue</p><h2 id="sell-edition-title">Prepare the edition for readers</h2>
@@ -166,7 +192,7 @@ function BookTranslation({ uid, source, language, onBusy, onDirty }: { uid: stri
   </>;
 }
 
-function ChapterEditor({ uid, query, sourceId, sourceLanguage, language, index, ready, locked, onDirty, onSaved, onNext }: { uid: string; query: string; sourceId: string; sourceLanguage: string; language: string; index: number; ready: boolean; locked: boolean; onDirty: (dirty: boolean) => void; onSaved: () => Promise<AdminTranslationWorkspace>; onNext: () => void }) {
+function ChapterEditor({ uid, query, sourceId, sourceLanguage, language, modelId, index, ready, locked, onDirty, onSaved, onNext }: { uid: string; query: string; sourceId: string; sourceLanguage: string; language: string; modelId: TranslationModelId; index: number; ready: boolean; locked: boolean; onDirty: (dirty: boolean) => void; onSaved: () => Promise<AdminTranslationWorkspace>; onNext: () => void }) {
   const [data, setData] = useState<AdminTranslationChapter | null>(null), [text, setText] = useState(''), [title, setTitle] = useState('');
   const [dirty, setDirty] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -179,7 +205,7 @@ function ChapterEditor({ uid, query, sourceId, sourceLanguage, language, index, 
   async function action(kind: 'save' | 'review') {
     if (!data || busy || locked) return; setBusy(true); setError(''); setNotice('');
     try {
-      await authenticatedPost(endpoint, { action: kind, sourceId, language, expectedUid: uid, chapter: index, expectedVersion: data.version, ...(kind === 'save' ? { title: title.trim(), text } : { confirmed: true }) });
+      await authenticatedPost(endpoint, { action: kind, sourceId, language, modelId, expectedUid: uid, chapter: index, expectedVersion: data.version, ...(kind === 'save' ? { title: title.trim(), text } : { confirmed: true }) });
       if (!alive.current || useAuthStore.getState().firebaseUser?.uid !== uid) return;
       await reload(); await onSaved(); setNotice(kind === 'save' ? 'Chapter edits saved.' : 'Chapter marked reviewed.'); if (kind === 'review') onNext();
     } catch (reason) { if (alive.current) setError(problem(reason)); }

@@ -1,5 +1,6 @@
 // Explicit operator check; never a normal build hook. Full source text stays in memory.
 // --prepare-sample additionally generates ONE private draft for the sole active admin.
+// --compare-models creates only a short Flash/Pro comparison, never a book edition.
 const { build } = require('esbuild'), vm = require('node:vm'), path = require('node:path'), { createRequire } = require('node:module');
 require('@next/env').loadEnvConfig(process.cwd(), false, { info() {}, error() {} });
 let stage = 'bundle';
@@ -10,6 +11,7 @@ async function main() {
     export {adminTranslationSource} from './lib/server/adminTranslationSource';
     export {translationContext,generateAdminTranslation,adminTranslationWorkspace} from './lib/server/adminTranslations';
     export {generateAdminCover,researchTranslationPrice,adminCoverPreview} from './lib/server/adminTranslationAssets';
+    export {generateAdminTranslationSample,adminTranslationSamples} from './lib/server/adminTranslationSamples';
   ` }, plugins: [{ name: 'server-only', setup(builder) { builder.onResolve({ filter: /^server-only$/ }, () => ({ path: 'stub', namespace: 'stub' })); builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export {};' })); } }] });
   const loaded = { exports: {} };
   // Firebase checks native Promise/Date instances. Execute trusted repository
@@ -18,7 +20,7 @@ async function main() {
   evaluate(loaded, loaded.exports, createRequire(path.resolve('package.json')));
   const api = loaded.exports, db = await api.getAdminDb();
   if (db.projectId !== 'campusconnect-fecb1') throw Error('Unexpected project');
-  if (!process.argv.includes('--prepare-sample')) {
+  if (!process.argv.includes('--prepare-sample') && !process.argv.includes('--compare-models')) {
     stage = 'source-validation';
     let maxParts = 0, maxChapters = 0, count = 0;
     for (const title of api.FREE_TITLES) { const source = await api.adminTranslationSource(title.id, 'US'); count++; maxParts = Math.max(maxParts, source.parts.length); maxChapters = Math.max(maxChapters, source.chapters.length); }
@@ -31,6 +33,15 @@ async function main() {
   const account = await (await api.getAdminAuth()).getUser(active[0].id);
   if (account.disabled) throw Error('Administrator account disabled');
   const actor = { uid: active[0].id, role: 'admin', status: 'active', email: null };
+  if (process.argv.includes('--compare-models')) {
+    for (const modelId of ['gemini-3.8-flash', 'gemini-3.1-pro-preview']) {
+      stage = 'compare-' + modelId;
+      const comparison = await api.translationContext(actor, { sourceId: 'a-very-tall-man', language: 'ti', modelId }, 'US');
+      const result = await api.generateAdminTranslationSample(comparison, actor, 0);
+      console.log(JSON.stringify({ sampleComparison: 'saved', modelId, cached: result.cached, usageAndReservationsUsd: result.sample.costUsd, automatedWarnings: result.sample.warnings.length, requiresFluentReview: true, published: false }));
+    }
+    return;
+  }
   const selection = { sourceId: 'a-very-tall-man', language: 'ti' };
   let context = await api.translationContext(actor, selection, 'US');
   // Never change an already published edition or re-review on an operator's behalf.

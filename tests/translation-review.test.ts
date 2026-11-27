@@ -4,6 +4,15 @@ import { ethiopicNumber, reviewTranslation } from '../lib/translations/review';
 import { draftInput } from '../lib/translations/validation';
 import { TRANSLATION_TITLES } from '../lib/translations/pilot';
 import { accountPageAccess } from '../lib/auth/routeAccess';
+import { translationModelRates, translationModel } from '../lib/translations/models';
+
+test('translation choices are allowlisted and the announced Flash price change is reflected in estimates', () => {
+  assert.equal(translationModel('gemini-3.8-flash')?.tier, 'Balanced');
+  assert.equal(translationModel('https://untrusted.example'), undefined);
+  assert.deepEqual(translationModelRates('gemini-3.8-flash', Date.parse('2026-12-31T23:59:59Z')), { input: .75, output: 3.75 });
+  assert.deepEqual(translationModelRates('gemini-3.8-flash', Date.parse('2027-01-01T00:00:00Z')), { input: 1.5, output: 7.5 });
+  assert.deepEqual(translationModelRates('gemini-3.1-pro-preview'), { input: 2, output: 12 });
+});
 
 test('Tigrinya review checks completion without claiming meaning is verified', () => {
   const source = [{ id: 'one', title: 'One', text: 'A child has 12 books.' }, { id: 'two', title: 'Two', text: 'A woman walks home.' }];
