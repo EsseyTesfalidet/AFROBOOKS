@@ -12,6 +12,7 @@ import { geminiAvailability } from './translationGemini';
 import { WatchError } from './watchErrors';
 import type { AuthenticatedRequestUser } from './auth';
 import { LEGACY_TRANSLATION_MODEL, translationModel, translationModelRates, type TranslationModelId } from '@/lib/translations/models';
+import { checkTranslationReservation, translationBudgetRefs, translationBudgetStatus } from './translationBudget';
 
 export function translationAdministrator(actor: AuthenticatedRequestUser) {
   if (actor.role !== 'admin') throw new WatchError(403, 'Administrator access is required for translations.');
@@ -56,17 +57,15 @@ export const translationProjectId = (uid: string, sourceId: string, language: st
 export type TranslationContext = Awaited<ReturnType<typeof translationContext>>;
 type Context = TranslationContext;
 export function budgetRefs(db: Firestore) {
-  const date = new Date().toISOString();
-  return { day: db.doc(`translationUsage/day-${date.slice(0, 10)}`), month: db.doc(`translationUsage/month-${date.slice(0, 7)}`) };
+  return translationBudgetRefs(db);
 }
 export async function adminTranslationWorkspace(context: Context, actor: AuthenticatedRequestUser): Promise<AdminTranslationWorkspace> {
-  const { source, project, db } = context, { day, month } = budgetRefs(db);
-  const [daily, monthly] = await Promise.all([day.get(), month.get()]);
+  const { source, project, db } = context, budget = await translationBudgetStatus(db);
   const availability = geminiAvailability(actor);
   const quotes = source.parts.map(part => generationReservation(generationRequest(source.title, part, source.chapters.filter(chapter => part.blocks.some(block => block.chapter === chapter.index)), context.language.code, context.model.id), context.model.id) + Math.ceil(4096 * translationModelRates(context.model.id).input));
   return { project: project || null, modelId: context.model.id, estimate: { textUpperUsd: quotes.reduce((sum, value) => sum + value, 0) / 1e6, sectionUpperUsd: Math.max(...quotes) / 1e6, coverReservationUsd: .1 }, sourceHash: source.sourceHash, sourceWords: source.words, chapters: source.chapters, totalParts: source.parts.length, suggestedPrice: source.suggestedPrice,
     generationAvailable: availability.aiAvailable, reason: availability.aiAvailable ? 'Gemini can draft the book and cover when you start generation.' : availability.aiReason, restrictedSource: source.title.regions.length > 0,
-    budget: { dailyRemaining: Math.max(0, TRANSLATION_BUDGET.daily - (daily.data()?.reserved || 0)) / 1e6, monthlyRemaining: Math.max(0, TRANSLATION_BUDGET.monthly - (monthly.data()?.reserved || 0)) / 1e6, dailyLimit: TRANSLATION_BUDGET.daily / 1e6, monthlyLimit: TRANSLATION_BUDGET.monthly / 1e6 } };
+    budget: { dailyRemaining: budget.dailyRemaining, monthlyRemaining: budget.monthlyRemaining, dailyLimit: budget.dailyLimit, monthlyLimit: budget.monthlyLimit } };
 }
 export function initialTranslationProject(context: Context, actor: AuthenticatedRequestUser): TranslationProject {
   return { id: context.id, ownerUid: actor.uid, sourceId: context.source.title.id, sourceHash: context.source.sourceHash, language: context.language.code, modelId: context.model.id,
@@ -113,14 +112,13 @@ export async function generateAdminTranslation(context: Context, actor: Authenti
   if (!part) throw new WatchError(409, 'This book draft is already complete. Reload to review it.');
   const body = await translationPartRequest(context, expectedCursor), reservation = generationReservation(body, model.id);
   if (reservation > TRANSLATION_BUDGET.request) throw new WatchError(422, 'This section exceeds the generation cost limit.');
-  const { day, month } = budgetRefs(db), lease = randomUUID(), call = ref.collection('requests').doc(lease);
+  const { day, month, settings } = budgetRefs(db), lease = randomUUID(), call = ref.collection('requests').doc(lease);
   await db.runTransaction(async tx => {
-    const [current, daily, monthly] = await tx.getAll(ref, day, month);
+    const [current, daily, monthly, limits] = await tx.getAll(ref, day, month, settings);
     const old = current.data();
     if ((old?.cursor || 0) !== expectedCursor) throw new WatchError(409, 'Another tab has advanced this translation. Reload to continue.');
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'Gemini is already translating this section. Wait for it to finish.');
-    const d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
-    if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw new WatchError(429, 'The translation budget is reached. Completed sections are saved; resume when the budget resets.');
+    const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     const initial = initialTranslationProject(context, actor);
     tx.set(ref, { ...(old || initial), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation });

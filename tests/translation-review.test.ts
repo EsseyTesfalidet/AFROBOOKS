@@ -5,6 +5,13 @@ import { draftInput } from '../lib/translations/validation';
 import { TRANSLATION_TITLES } from '../lib/translations/pilot';
 import { accountPageAccess } from '../lib/auth/routeAccess';
 import { translationModelRates, translationModel } from '../lib/translations/models';
+import { translationBudgetCents, MAX_TRANSLATION_DAILY_CENTS, MAX_TRANSLATION_MONTHLY_CENTS } from '../lib/translations/budget';
+
+test('Admin spending inputs preserve exact cents and reject invalid or oversized amounts', () => {
+  for (const [text, cents] of [['0', 0], ['0.29', 29], ['2.5', 250], ['1000.00', 100000]] as const) assert.equal(translationBudgetCents(text, MAX_TRANSLATION_DAILY_CENTS), cents);
+  assert.equal(translationBudgetCents('10000.00', MAX_TRANSLATION_MONTHLY_CENTS), 1000000);
+  for (const text of ['', '-1', '0.001', '1e3', 'NaN', 'Infinity', '1000.01']) assert.equal(translationBudgetCents(text, MAX_TRANSLATION_DAILY_CENTS), null);
+});
 
 test('translation choices are allowlisted and the announced Flash price change is reflected in estimates', () => {
   assert.equal(translationModel('gemini-3.8-flash')?.tier, 'Balanced');

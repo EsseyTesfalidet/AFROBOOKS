@@ -80,8 +80,14 @@ test('private drafts enforce roles, ownership and version locks; Gemini is gated
   states.set(monthKey, { reserved: 5000000 }); assert.equal((await post('alice', secondReview, '?action=review')).status, 429); assert.equal(requests, 1);
   states.set(monthKey, { reserved: monthlyUsed }); responseMode = 'truncated'; assert.equal((await post('alice', secondReview, '?action=review')).status, 502); assert.equal(requests, 2);
   const reserved = states.get(dayKey).reserved; assert.ok(reserved > 0); responseMode = 'ok'; assert.equal((await post('alice', secondReview, '?action=review')).status, 200); assert.ok(states.get(dayKey).reserved > reserved, 'failed request reservations remain counted');
+  const thirdDraft = { ...changed, expectedVersion: 2, targets: changed.targets.map(item => ({ ...item, text: item.text + ' ሓድሽ።' })) };
+  assert.equal((await post('alice', thirdDraft)).status, 200);
+  states.set('translationSettings/budget', { daily: 0, monthly: 5000000, version: 1, updatedAt: Date.now() });
+  const callsBeforePause = requests;
+  assert.equal((await post('alice', { ...reviewBody, expectedVersion: 3 }, '?action=review')).status, 429); assert.equal(requests, callsBeforePause, 'legacy AI review also uses the saved admin budget');
+  states.delete('translationSettings/budget');
   assert.equal([...states.keys()].some(key => /^(books|orders|library)\//.test(key)), false, 'draft review cannot publish or create purchases');
-  const edition = { sourceId: input.sourceId, expectedUid: 'alice', expectedVersion: 2, title: 'ዓናንሲ', translatorName: 'Reviewed translator', reviewedByFluentReader: true };
+  const edition = { sourceId: input.sourceId, expectedUid: 'alice', expectedVersion: 3, title: 'ዓናንሲ', translatorName: 'Reviewed translator', reviewedByFluentReader: true };
   assert.equal((await post('bob', { ...edition, expectedUid: 'bob' }, '?action=edition')).status, 409);
   assert.equal((await post('alice', { ...edition, reviewedByFluentReader: false }, '?action=edition')).status, 400);
   assert.equal((await post('alice', { ...edition, expectedVersion: 1 }, '?action=edition')).status, 409);

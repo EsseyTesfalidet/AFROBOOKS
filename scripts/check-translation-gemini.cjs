@@ -9,7 +9,7 @@ let stage = 'bundle';
 async function main() {
   const bundle = await build({
     bundle: true, write: false, platform: 'node', format: 'cjs', packages: 'external',
-    stdin: { resolveDir: process.cwd(), loader: 'ts', contents: "export {geminiAvailability,geminiRequest,geminiReservation,parseGeminiReview,GEMINI_MODEL,TRANSLATION_BUDGET} from './lib/server/translationGemini'; export {getAdminDb} from './lib/firebase/admin';" },
+    stdin: { resolveDir: process.cwd(), loader: 'ts', contents: "export {geminiAvailability,geminiRequest,geminiReservation,parseGeminiReview,GEMINI_MODEL,TRANSLATION_BUDGET} from './lib/server/translationGemini'; export {getAdminDb} from './lib/firebase/admin'; export {translationBudgetRefs,checkTranslationReservation} from './lib/server/translationBudget';" },
     plugins: [{ name: 'server-only', setup(builder) {
       builder.onResolve({ filter: /^server-only$/ }, () => ({ path: 'stub', namespace: 'stub' }));
       builder.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export {};' }));
@@ -20,7 +20,7 @@ async function main() {
     module: loaded, exports: loaded.exports, require: createRequire(path.resolve('package.json')),
     process, console, Buffer, fetch, AbortSignal,
   });
-  const { geminiAvailability, geminiRequest, geminiReservation, parseGeminiReview, GEMINI_MODEL, TRANSLATION_BUDGET, getAdminDb } = loaded.exports;
+  const { geminiAvailability, geminiRequest, geminiReservation, parseGeminiReview, GEMINI_MODEL, TRANSLATION_BUDGET, getAdminDb, translationBudgetRefs, checkTranslationReservation } = loaded.exports;
   stage = 'settings';
   // Only checks feature availability; no account is created or impersonated.
   if (!geminiAvailability({ role: 'admin' }).aiAvailable) throw Error('Configuration is incomplete');
@@ -31,13 +31,10 @@ async function main() {
   stage = 'budget';
   const db = await getAdminDb();
   if (db.projectId !== 'campusconnect-fecb1') throw Error('Unexpected Firebase project');
-  const date = new Date().toISOString();
-  const day = db.doc('translationUsage/day-' + date.slice(0, 10));
-  const month = db.doc('translationUsage/month-' + date.slice(0, 7));
+  const { day, month, settings } = translationBudgetRefs(db);
   await db.runTransaction(async tx => {
-    const [daily, monthly] = await Promise.all([tx.get(day), tx.get(month)]);
-    const d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
-    if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw Error('Review budget reached');
+    const [daily, monthly, limits] = await tx.getAll(day, month, settings);
+    const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     tx.set(day, { reserved: d + reservation });
     tx.set(month, { reserved: m + reservation });
   });

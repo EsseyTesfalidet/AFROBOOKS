@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { getAdminBucket } from '@/lib/firebase/admin';
 import type { TranslationPriceResearch } from '@/lib/translations/adminTypes';
 import type { AuthenticatedRequestUser } from './auth';
-import { geminiAvailability, TRANSLATION_BUDGET } from './translationGemini';
+import { geminiAvailability } from './translationGemini';
+import { checkTranslationReservation, translationBudgetRefs } from './translationBudget';
 import { WatchError } from './watchErrors';
 import { escapeTranslationText, type TranslationContext } from './adminTranslations';
 
@@ -51,13 +52,12 @@ export async function generateAdminCover(context: TranslationContext, actor: Aut
   const { ref, db, source, language } = context;
   if (!context.project || context.project.cursor !== source.parts.length) throw new WatchError(409, 'Finish generating the book text before creating its cover.');
   if (context.project.coverPath && !regenerate) return { generated: true, cached: true };
-  const date = new Date().toISOString(), day = db.doc(`translationUsage/day-${date.slice(0, 10)}`), month = db.doc(`translationUsage/month-${date.slice(0, 7)}`);
+  const { day, month, settings } = translationBudgetRefs(db);
   const lease = randomUUID(), request = ref.collection('requests').doc(lease), reservation = 100000;
   await db.runTransaction(async tx => {
-    const [current, daily, monthly] = await tx.getAll(ref, day, month);
+    const [current, daily, monthly, limits] = await tx.getAll(ref, day, month, settings);
     if (!current.exists || current.data()!.assetLeaseUntil > Date.now()) throw new WatchError(409, 'A cover operation is already running. Reload after it finishes.');
-    const d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
-    if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw new WatchError(429, 'The cover needs a $0.10 budget reservation. Your text is saved; resume when the budget is available.');
+    const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     tx.update(ref, { assetLease: lease, assetLeaseUntil: Date.now() + 120000, budgetUsedUsd: Number(current.data()?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation }); tx.create(request, { kind: 'cover', status: 'running', reserved: reservation });
   });

@@ -12,6 +12,8 @@ async function main() {
   const css = (await require('postcss')([require('tailwindcss')]).process(fs.readFileSync('app/globals.css', 'utf8').replace(/^@import.*$/gm, ''), { from: 'app/globals.css' })).css + fs.readFileSync('components/translations/translation-studio.css', 'utf8');
   const image = 'data:image/jpeg;base64,' + (await require('sharp')({ create: { width: 300, height: 450, channels: 3, background: '#b39a66' } }).jpeg().toBuffer()).toString('base64');
   const states = new Map(), calls = [];
+  let spending = { version: 0, updatedAt: null, dailyLimit: .25, monthlyLimit: 5 };
+  const budget = () => ({ ...spending, requestLimit: .1, dailyUsed: .05, monthlyUsed: .1, dailyRemaining: Math.max(0, spending.dailyLimit - .05), monthlyRemaining: Math.max(0, spending.monthlyLimit - .1), utcDay: '2026-11-27', utcMonth: '2026-11' });
   const manifest = [{ index: 0, title: 'First chapter', firstPart: 0, lastPart: 0 }, { index: 1, title: 'Second chapter', firstPart: 1, lastPart: 1 }];
   const key = (uid, source, language, model = 'gemini-3.5-flash-lite') => `${uid}:${source}:${language}:${model}`;
   const initial = body => ({ sourceId: body.sourceId, language: body.language, modelId: body.modelId, title: 'ነዊሕ ሰብኣይ', editorCredit: 'AfroNarra editorial team', price: 25, version: 0, cursor: 0, totalParts: 2, reviewedChapters: [], edits: {}, samples: {}, bookId: null });
@@ -22,6 +24,7 @@ async function main() {
       const uid = request.headers['x-fixture-uid'], url = new URL(request.url, 'http://fixture'); calls.push({ uid, method: request.method }); response.setHeader('Content-Type', 'application/json');
       const json = value => response.end(JSON.stringify(value));
       if (!uid) { response.statusCode = 401; return json({ error: 'Sign in' }); }
+      if (request.method === 'GET' && url.searchParams.get('view') === 'budget') return json(budget());
       if (url.searchParams.get('view') === 'projects') return json({ projects: [...states.entries()].filter(([id]) => id.startsWith(uid + ':')).map(([, value]) => value) });
       if (request.method === 'GET') {
         const sourceId = url.searchParams.get('sourceId'), language = url.searchParams.get('language'), model = url.searchParams.get('modelId') || 'gemini-3.5-flash-lite';
@@ -29,9 +32,10 @@ async function main() {
         if (url.searchParams.get('view') === 'samples') { const part = Number(url.searchParams.get('part') || '0'); return json({ sourceText: 'A child has two books.', quotes: ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'].map(modelId => ({ modelId, reservationUsd: .07 })), samples: [...states.values()].filter(item => item.sourceId === sourceId && item.language === language && states.get(key(uid, sourceId, language, item.modelId)) === item).flatMap(item => item.samples?.[part] ? [item.samples[part]] : []) }); }
         if (url.searchParams.get('view') === 'cover') return json({ url: project?.coverPath ? image : null });
         if (url.searchParams.has('chapter')) { const index = Number(url.searchParams.get('chapter')), saved = project?.edits?.[index]; return json({ index, title: saved?.title || 'ክፋል ' + (index + 1), sourceTitle: manifest[index].title, sourceText: 'A child has two books.\n\nShe walks home.', text: saved?.text || (project?.cursor > index ? 'እቲ ቆልዓ ክልተ መጻሕፍቲ ኣለዎ።' : ''), ready: project?.cursor > index, version: saved?.version || 0, reviewed: project?.reviewedChapters.includes(index), report: { blockers: 0, warnings: 0, issues: [] } }); }
-        return json({ project, modelId: model, estimate: { textUpperUsd: .14, sectionUpperUsd: .07, coverReservationUsd: .1 }, chapters: manifest, sourceHash: 'a'.repeat(64), sourceWords: 1500, totalParts: 2, suggestedPrice: 25, generationAvailable: true, reason: 'Configured', restrictedSource: false, budget: { dailyRemaining: .2, monthlyRemaining: 4.9, dailyLimit: .25, monthlyLimit: 5 } });
+        return json({ project, modelId: model, estimate: { textUpperUsd: .14, sectionUpperUsd: .07, coverReservationUsd: .1 }, chapters: manifest, sourceHash: 'a'.repeat(64), sourceWords: 1500, totalParts: 2, suggestedPrice: 25, generationAvailable: true, reason: 'Configured', restrictedSource: false, budget: budget() });
       }
       let raw = ''; for await (const chunk of request) raw += chunk; const body = JSON.parse(raw); assert.equal(body.expectedUid, uid);
+      if (body.action === 'budget') { if (body.expectedVersion !== spending.version) { response.statusCode = 409; return json({ error: 'Budget changed. Reload.' }); } spending = { version: spending.version + 1, updatedAt: Date.now(), dailyLimit: body.dailyCents / 100, monthlyLimit: body.monthlyCents / 100 }; return json(budget()); }
       const id = key(uid, body.sourceId, body.language, body.modelId);
       let project = states.get(id);
       if (body.action === 'sample') { project ||= initial(body); project.samples[body.part] ||= { modelId: body.modelId, part: body.part, title: 'ሓድሽ ትርጉም', translatedText: 'እዚ ናይ ገምጋም ጽሑፍ እዩ።', sourceText: 'A child has two books.', createdAt: Date.now(), costUsd: .002, warnings: [] }; states.set(id, project); return json({ sample: project.samples[body.part], cached: false }); }
@@ -60,6 +64,12 @@ async function main() {
     await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.equal(calls.length, 0);
     for (const role of ['buyer', 'seller', 'both']) { await page.evaluate(role => window.login('reader', role), role); await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.equal(calls.length, 0); }
     await page.evaluate(() => window.login('alice'));
+    await page.locator('summary').filter({ hasText: 'AI spending limits' }).click();
+    const daily = page.getByRole('textbox', { name: /Daily AI limit/ }), monthly = page.getByRole('textbox', { name: /Monthly AI limit/ });
+    await daily.fill('-1'); assert.equal(await page.getByRole('button', { name: 'Save spending limits', exact: true }).isDisabled(), true);
+    await daily.fill('2.00'); await monthly.fill('20.00'); await page.getByRole('button', { name: 'Save spending limits', exact: true }).click();
+    await page.getByText('Spending limits saved. They apply to new AI requests immediately.', { exact: true }).waitFor();
+    await page.getByText(/Limits: \$2.00\/UTC day and \$20.00\/UTC month/).waitFor();
     await page.getByRole('button', { name: 'Test selected model', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Test selected model', exact: true }).click();
     await page.getByRole('region', { name: 'Model sample comparison', exact: true }).getByRole('heading', { name: 'Gemini 3.8 Flash', exact: true }).waitFor();
@@ -76,7 +86,11 @@ async function main() {
     await page.getByRole('button', { name: 'Draft generated', exact: true }).waitFor();
     await page.getByRole('img', { name: /cover preview/ }).waitFor(); await page.getByText('Comparable published ebook', { exact: true }).waitFor();
     const text = page.getByRole('textbox', { name: /Gemini translation/ });
-    await text.fill('እዚ ብኣዳላዊ ዝተኣረመ ጽሑፍ እዩ።'); await page.getByRole('button', { name: 'Save chapter edits', exact: true }).click();
+    await text.fill('እዚ ብኣዳላዊ ዝተኣረመ ጽሑፍ እዩ።');
+    await daily.fill('3.00'); await page.getByRole('button', { name: 'Save spending limits', exact: true }).click();
+    await page.getByText(/Limits: \$3.00\/UTC day and \$20.00\/UTC month/).waitFor();
+    assert.equal(await text.inputValue(), 'እዚ ብኣዳላዊ ዝተኣረመ ጽሑፍ እዩ።', 'updating the global budget preserves unsaved chapter text');
+    await page.getByRole('button', { name: 'Save chapter edits', exact: true }).click();
     await page.getByText('Chapter edits saved.', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Mark reviewed & next', exact: true }).click();
     await page.waitForFunction(() => document.querySelector('[aria-label="Translation chapter"]').value === '1');
@@ -90,9 +104,10 @@ async function main() {
     for (const width of [320, 390, 844, 1280]) { await page.setViewportSize({ width, height: width === 844 ? 390 : 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Editor fits ${width}px`); }
     await page.getByLabel('Translation chapter', { exact: true }).selectOption('0'); await page.waitForFunction(() => document.querySelector('textarea')?.value.includes('ብኣዳላዊ'));
     await page.reload(); await page.evaluate(() => window.login('alice')); await page.waitForFunction(() => document.querySelector('textarea')?.value.includes('ብኣዳላዊ'));
+    await page.locator('summary').filter({ hasText: 'AI spending limits' }).click(); assert.equal(await daily.inputValue(), '3.00'); assert.equal(await monthly.inputValue(), '20.00');
     await page.evaluate(() => window.login('bob')); await page.getByRole('button', { name: 'Generate book draft', exact: true }).waitFor(); assert.equal(await text.inputValue(), '');
     await page.evaluate(() => window.login(null)); await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.ok(!(await page.textContent('body')).includes('ብኣዳላዊ'));
-    assert.deepEqual(errors, []); console.log('PASS admin model selection, side-by-side cached samples, automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
+    assert.deepEqual(errors, []); console.log('PASS editable Admin spending limits, unsaved chapter preservation, admin model selection, side-by-side cached samples, automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

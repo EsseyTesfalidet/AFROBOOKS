@@ -9,6 +9,7 @@ import { TRANSLATION_MODELS, type TranslationModelId } from '@/lib/translations/
 import { translationTitleProblem } from '@/lib/translations/languages';
 import type { TranslationSample } from '@/lib/translations/adminTypes';
 import { reviewTranslation } from '@/lib/translations/review';
+import { checkTranslationReservation } from './translationBudget';
 
 function sampleRequest(context: TranslationContext, part: number, model: TranslationModelId) {
   const section = context.source.parts[part];
@@ -44,13 +45,13 @@ export async function generateAdminTranslationSample(context: TranslationContext
   if (cached.exists) return { sample: preview(context, cached.data() as SavedSample), cached: true };
   const reservation = generationReservation(body, model.id);
   if (reservation > TRANSLATION_BUDGET.request) throw new WatchError(422, 'This sample exceeds the per-request budget.');
-  const { day, month } = budgetRefs(db), lease = randomUUID(), request = ref.collection('requests').doc(lease);
+  const { day, month, settings } = budgetRefs(db), lease = randomUUID(), request = ref.collection('requests').doc(lease);
   const reserved = await db.runTransaction(async tx => {
-    const [current, daily, monthly, existing] = await tx.getAll(ref, day, month, sample);
+    const [current, daily, monthly, existing, limits] = await tx.getAll(ref, day, month, sample, settings);
     if (existing.exists) return false;
-    const old = current.data(), d = Number(daily.data()?.reserved || 0), m = Number(monthly.data()?.reserved || 0);
+    const old = current.data();
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'A translation operation is running. Wait for it to finish.');
-    if (d + reservation > TRANSLATION_BUDGET.daily || m + reservation > TRANSLATION_BUDGET.monthly) throw new WatchError(429, 'The translation budget is reached. Saved drafts and samples are kept.');
+    const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     tx.set(ref, { ...(old || initialTranslationProject(context, actor)), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation });
     tx.create(request, { kind: 'sample', modelId: model.id, part, status: 'running', reserved: reservation, createdAt: Date.now() });

@@ -7,13 +7,15 @@ import type { TranslationSegment } from '@/lib/translations/review';
 import type { AuthenticatedRequestUser } from './auth';
 import { translationAccount, translationDraft, translationSource } from './translationStudio';
 import { WatchError } from './watchErrors';
+import { DEFAULT_TRANSLATION_BUDGET } from '@/lib/translations/budget';
+import { checkTranslationReservation, translationBudgetRefs } from './translationBudget';
 
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const OUTPUT_TOKENS = 4096;
 // Microdollars, at standard $0.30 input / $2.50 output per million tokens.
 // Conservative reservations are never released, including failed requests.
-export const TRANSLATION_BUDGET = { daily: 250_000, monthly: 5_000_000, request: 100_000 } as const;
-const { daily: DAILY_LIMIT, monthly: MONTHLY_LIMIT, request: REQUEST_LIMIT } = TRANSLATION_BUDGET;
+export const TRANSLATION_BUDGET = DEFAULT_TRANSLATION_BUDGET;
+const REQUEST_LIMIT = TRANSLATION_BUDGET.request;
 export function geminiAvailability(actor: AuthenticatedRequestUser) {
   if (actor.role !== 'admin') return { aiAvailable: false, aiReason: 'Gemini meaning review is available to the platform administrator during this pilot.' };
   const enabled = process.env.TRANSLATION_AI_ENABLED === 'true' && !!process.env.TRANSLATION_GEMINI_API_KEY && process.env.TRANSLATION_GEMINI_PAID_TIER === 'true';
@@ -70,14 +72,13 @@ export async function reviewWithGemini(actor: AuthenticatedRequestUser, input: {
   if (reservation > REQUEST_LIMIT) throw new WatchError(422, 'This draft exceeds the pilot review size limit.');
   const hash = createHash('sha256').update(JSON.stringify({ promptVersion: 1, model: GEMINI_MODEL, sourceHash: source.sourceHash, body })).digest('hex');
   const db = await getAdminDb(), ref = db.doc(`translationReviews/${actor.uid}/results/${hash}`);
-  const date = new Date().toISOString(), day = db.doc(`translationUsage/day-${date.slice(0, 10)}`), month = db.doc(`translationUsage/month-${date.slice(0, 7)}`);
+  const { day, month, settings } = translationBudgetRefs(db);
   const saved = await db.runTransaction(async tx => {
-    const [old, daily, monthly, latest] = await Promise.all([tx.get(ref), tx.get(day), tx.get(month), tx.get(db.doc(`translationDrafts/${actor.uid}/drafts/${input.sourceId}`))]);
+    const [old, daily, monthly, latest, limits] = await Promise.all([tx.get(ref), tx.get(day), tx.get(month), tx.get(db.doc(`translationDrafts/${actor.uid}/drafts/${input.sourceId}`)), tx.get(settings)]);
     if (latest.data()?.version !== input.expectedVersion) throw new WatchError(409, 'This draft changed. Reload it before reviewing.');
     if (old.data()?.status === 'complete') return old.data()!.result as SavedAiReview;
     if (old.data()?.status === 'running' && Date.now() - Number(old.data()?.startedAt || 0) < 120_000) throw new WatchError(409, 'This review is already running. Try again after it finishes.');
-    const dailyUsed = Number(daily.data()?.reserved || 0), monthlyUsed = Number(monthly.data()?.reserved || 0);
-    if (dailyUsed + reservation > DAILY_LIMIT || monthlyUsed + reservation > MONTHLY_LIMIT) throw new WatchError(429, 'The translation review budget has been reached. Free checks remain available.');
+    const { dailyUsed, monthlyUsed } = checkTranslationReservation(reservation, limits, daily, monthly);
     tx.set(day, { reserved: dailyUsed + reservation }); tx.set(month, { reserved: monthlyUsed + reservation });
     tx.set(ref, { status: 'running', startedAt: Date.now(), reservation });
     return null;

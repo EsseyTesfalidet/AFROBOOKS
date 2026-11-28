@@ -6,6 +6,7 @@ import { WatchError } from '@/lib/server/watchErrors';
 import { adminTranslationWorkspace, adminTranslationAction, adminTranslationChapter, translationContext, translationAdministrator, generateAdminTranslation, saveAdminChapter, reviewAdminChapter, publishAdminTranslation, saveAdminTranslationDetails, savedAdminTranslations } from '@/lib/server/adminTranslations';
 import { generateAdminCover, researchTranslationPrice, adminCoverPreview } from '@/lib/server/adminTranslationAssets';
 import { adminTranslationSamples, generateAdminTranslationSample } from '@/lib/server/adminTranslationSamples';
+import { readAdminTranslationBudget, saveAdminTranslationBudget, translationBudgetUpdate } from '@/lib/server/translationBudget';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -21,6 +22,7 @@ export async function GET(request: NextRequest) {
   try {
     const actor = await watchActor(request); translationAdministrator(actor); await watchRateLimit(actor, 'admin-translation-read', 120);
     const params = request.nextUrl.searchParams;
+    if (params.get('view') === 'budget') return watchJson(await readAdminTranslationBudget(actor));
     if (params.get('view') === 'projects') return watchJson(await savedAdminTranslations(actor));
     const context = await translationContext(actor, { sourceId: params.get('sourceId') || '', language: params.get('language') || 'ti', modelId: params.get('modelId') || undefined }, country(request));
     if (params.get('view') === 'samples') { const part = Number(params.get('part') || '0'); if (!Number.isSafeInteger(part) || part < 0) throw new WatchError(400, 'Choose a sample section.'); return watchJson(await adminTranslationSamples(context, actor, part)); }
@@ -32,7 +34,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const actor = await watchActor(request); translationAdministrator(actor); await watchRateLimit(actor, 'admin-translation-write', 60);
-    const input = adminTranslationAction.parse(await watchBody(request, 800000));
+    const body = await watchBody(request, 800000);
+    if (body && typeof body === 'object' && body.action === 'budget') return watchJson(await saveAdminTranslationBudget(actor, translationBudgetUpdate.parse(body)));
+    const input = adminTranslationAction.parse(body);
     if (input.expectedUid !== actor.uid) throw new WatchError(409, 'Your account changed. Reopen this translation.');
     const context = await translationContext(actor, input, country(request));
     switch (input.action) {
