@@ -4,7 +4,8 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { getAdminDb, getAdminBucket } from '@/lib/firebase/admin';
 import { translationLanguage, translationTitleProblem } from '@/lib/translations/languages';
-import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationProject } from '@/lib/translations/adminTypes';
+import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationProject, SavedTranslationProject } from '@/lib/translations/adminTypes';
+import { freeTitle } from '@/lib/free/catalog';
 import { reviewTranslation } from '@/lib/translations/review';
 import { adminTranslationSource, joinTranslationBlocks } from './adminTranslationSource';
 import { generationRequest, generationReservation, generateTranslationPart, TRANSLATION_BUDGET, type GeneratedTranslation } from './adminTranslationGemini';
@@ -13,6 +14,7 @@ import { WatchError } from './watchErrors';
 import type { AuthenticatedRequestUser } from './auth';
 import { LEGACY_TRANSLATION_MODEL, translationModel, translationModelRates, type TranslationModelId } from '@/lib/translations/models';
 import { checkTranslationReservation, translationBudgetRefs, translationBudgetStatus } from './translationBudget';
+import { checkTranslationDraftState } from './translationDraftState';
 
 export function translationAdministrator(actor: AuthenticatedRequestUser) {
   if (actor.role !== 'admin') throw new WatchError(403, 'Administrator access is required for translations.');
@@ -20,24 +22,32 @@ export function translationAdministrator(actor: AuthenticatedRequestUser) {
 export async function savedAdminTranslations(actor: AuthenticatedRequestUser) {
   translationAdministrator(actor);
   const docs = await (await getAdminDb()).collection('adminTranslationProjects').where('ownerUid', '==', actor.uid).limit(500).get();
-  return { projects: docs.docs.map(doc => {
+  const projects: SavedTranslationProject[] = docs.docs.filter(doc => !doc.data().deletedAt).map(doc => {
     const value = doc.data() as TranslationProject;
-    return { sourceId: value.sourceId, language: value.language, modelId: value.modelId || LEGACY_TRANSLATION_MODEL, title: value.title, cursor: value.cursor, totalParts: value.totalParts,
-      chapterCount: value.chapterCount, reviewedCount: value.reviewedChapters.length, bookId: value.bookId, updatedAt: value.updatedAt };
-  }).sort((a, b) => b.updatedAt - a.updatedAt) };
+    return { projectId: doc.id, sourceId: value.sourceId, language: value.language, modelId: value.modelId || LEGACY_TRANSLATION_MODEL, title: value.title, cursor: value.cursor, totalParts: value.totalParts,
+      version: value.version, draftEpoch: value.draftEpoch || 0, bookId: value.bookId, updatedAt: value.updatedAt,
+      isRunning: Math.max(value.leaseUntil || 0, value.assetLeaseUntil || 0) > Date.now() };
+  }).sort((a, b) => b.updatedAt - a.updatedAt);
+  const pendingDeletions: SavedTranslationProject[] = docs.docs.filter(doc => doc.data().deletedAt && !doc.data().cleanupComplete).map(doc => {
+    const value = doc.data();
+    return { projectId: doc.id, sourceId: value.sourceId, language: value.language, modelId: value.modelId || LEGACY_TRANSLATION_MODEL, title: freeTitle(value.sourceId)?.title || 'Translation draft',
+      cursor: 0, totalParts: 0, version: value.deletedVersion, draftEpoch: value.deletedDraftEpoch, bookId: null, updatedAt: value.deletedAt, isRunning: value.cleanupLeaseUntil > Date.now() };
+  });
+  return { projects, pendingDeletions };
 }
 const selectedModel = z.enum(['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite']).default(LEGACY_TRANSLATION_MODEL);
 export const adminTranslationSelection = z.object({ sourceId: z.string().regex(/^[a-z0-9-]{1,100}$/), language: z.string().max(10), modelId: selectedModel }).strict();
 const expectedAccount = z.string().min(1).max(128);
+const expectedDraftEpoch = z.number().int().nonnegative().default(0);
 export const adminTranslationAction = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('sample'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, part: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
-  z.object({ action: z.literal('generate'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedCursor: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
-  z.object({ action: z.literal('save'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(300), text: z.string().max(200000) }).strict(),
-  z.object({ action: z.literal('review'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), confirmed: z.literal(true) }).strict(),
-  z.object({ action: z.literal('cover'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, consent: z.literal(true), regenerate: z.boolean().default(false) }).strict(),
-  z.object({ action: z.literal('price'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount }).strict(),
-  z.object({ action: z.literal('details'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999) }).strict(),
-  z.object({ action: z.literal('publish'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999), rightsConfirmed: z.literal(true), rightsEvidence: z.string().trim().max(2000).default('') }).strict(),
+  z.object({ action: z.literal('sample'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, part: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
+  z.object({ action: z.literal('generate'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, expectedCursor: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
+  z.object({ action: z.literal('save'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(300), text: z.string().max(200000) }).strict(),
+  z.object({ action: z.literal('review'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, chapter: z.number().int().nonnegative(), expectedVersion: z.number().int().nonnegative(), confirmed: z.literal(true) }).strict(),
+  z.object({ action: z.literal('cover'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, consent: z.literal(true), regenerate: z.boolean().default(false) }).strict(),
+  z.object({ action: z.literal('price'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount }).strict(),
+  z.object({ action: z.literal('details'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999) }).strict(),
+  z.object({ action: z.literal('publish'), sourceId: z.string(), language: z.string(), modelId: selectedModel, expectedDraftEpoch, expectedUid: expectedAccount, expectedVersion: z.number().int().nonnegative(), title: z.string().trim().min(1).max(200), editorCredit: z.string().trim().min(1).max(120), price: z.number().int().min(10).max(999), rightsConfirmed: z.literal(true), rightsEvidence: z.string().trim().max(2000).default('') }).strict(),
 ]);
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 const partId = (index: number) => `part-${String(index).padStart(5, '0')}`;
@@ -50,8 +60,9 @@ export async function translationContext(actor: AuthenticatedRequestUser, select
   if (source.title.language === language.name) throw new WatchError(400, 'Choose a language different from the original book.');
   const id = translationProjectId(actor.uid, selection.sourceId, language.code, source.sourceHash, model.id);
   const db = await getAdminDb(), ref = db.doc(`adminTranslationProjects/${id}`);
-  const project = (await ref.get()).data() as TranslationProject | undefined;
-  return { db, ref, project, id, source, language, model };
+  const record = (await ref.get()).data();
+  const project = record?.deletedAt ? undefined : record as TranslationProject | undefined;
+  return { db, ref, project, id, source, language, model, draftEpoch: Number(record?.draftEpoch || 0) };
 }
 export const translationProjectId = (uid: string, sourceId: string, language: string, sourceHash: string, model: TranslationModelId) => digest(`${uid}:${sourceId}:${language}:${sourceHash}${model === LEGACY_TRANSLATION_MODEL ? '' : ':' + model}`).slice(0, 40);
 export type TranslationContext = Awaited<ReturnType<typeof translationContext>>;
@@ -63,12 +74,12 @@ export async function adminTranslationWorkspace(context: Context, actor: Authent
   const { source, project, db } = context, budget = await translationBudgetStatus(db);
   const availability = geminiAvailability(actor);
   const quotes = source.parts.map(part => generationReservation(generationRequest(source.title, part, source.chapters.filter(chapter => part.blocks.some(block => block.chapter === chapter.index)), context.language.code, context.model.id), context.model.id) + Math.ceil(4096 * translationModelRates(context.model.id).input));
-  return { project: project || null, modelId: context.model.id, estimate: { textUpperUsd: quotes.reduce((sum, value) => sum + value, 0) / 1e6, sectionUpperUsd: Math.max(...quotes) / 1e6, coverReservationUsd: .1 }, sourceHash: source.sourceHash, sourceWords: source.words, chapters: source.chapters, totalParts: source.parts.length, suggestedPrice: source.suggestedPrice,
+  return { project: project || null, modelId: context.model.id, draftEpoch: context.draftEpoch, estimate: { textUpperUsd: quotes.reduce((sum, value) => sum + value, 0) / 1e6, sectionUpperUsd: Math.max(...quotes) / 1e6, coverReservationUsd: .1 }, sourceHash: source.sourceHash, sourceWords: source.words, chapters: source.chapters, totalParts: source.parts.length, suggestedPrice: source.suggestedPrice,
     generationAvailable: availability.aiAvailable, reason: availability.aiAvailable ? 'Gemini can draft the book and cover when you start generation.' : availability.aiReason, restrictedSource: source.title.regions.length > 0,
     budget: { dailyRemaining: budget.dailyRemaining, monthlyRemaining: budget.monthlyRemaining, dailyLimit: budget.dailyLimit, monthlyLimit: budget.monthlyLimit } };
 }
 export function initialTranslationProject(context: Context, actor: AuthenticatedRequestUser): TranslationProject {
-  return { id: context.id, ownerUid: actor.uid, sourceId: context.source.title.id, sourceHash: context.source.sourceHash, language: context.language.code, modelId: context.model.id,
+  return { id: context.id, ownerUid: actor.uid, sourceId: context.source.title.id, sourceHash: context.source.sourceHash, language: context.language.code, modelId: context.model.id, draftEpoch: context.draftEpoch,
     cursor: 0, totalParts: context.source.parts.length, chapterCount: context.source.chapters.length, version: 0, title: context.source.title.title,
     editorCredit: 'AfroNarra editorial team', price: context.source.suggestedPrice, reviewedChapters: [], bookId: null, publishedVersion: null, updatedAt: Date.now() };
 }
@@ -86,7 +97,7 @@ export async function adminTranslationChapter(context: Context, index: number): 
   const { project, ref, source } = context, chapter = source.chapters[index];
   if (!chapter) throw new WatchError(404, 'This chapter is unavailable.');
   const ids = Array.from({ length: chapter.lastPart - chapter.firstPart + 1 }, (_, i) => chapter.firstPart + i);
-  const [saved, ...parts] = await Promise.all([ref.collection('chapters').doc(String(index)).get(), ...ids.map(i => ref.collection('parts').doc(partId(i)).get())]);
+  const [saved, ...parts] = await Promise.all([ref.collection('chapters').doc(String(index)), ...ids.map(i => ref.collection('parts').doc(partId(i)))].map(doc => project ? doc.get() : Promise.resolve({ data: () => undefined })));
   const blocks = ids.flatMap(i => source.parts[i].blocks.filter(block => block.chapter === index));
   const sourceText = joinTranslationBlocks(blocks, block => block.text);
   const translations = new Map(parts.flatMap((part, i) => {
@@ -116,11 +127,12 @@ export async function generateAdminTranslation(context: Context, actor: Authenti
   await db.runTransaction(async tx => {
     const [current, daily, monthly, limits] = await tx.getAll(ref, day, month, settings);
     const old = current.data();
+    checkTranslationDraftState(old, context, true);
     if ((old?.cursor || 0) !== expectedCursor) throw new WatchError(409, 'Another tab has advanced this translation. Reload to continue.');
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'Gemini is already translating this section. Wait for it to finish.');
     const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     const initial = initialTranslationProject(context, actor);
-    tx.set(ref, { ...(old || initial), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
+    tx.set(ref, { ...(!old?.deletedAt && old || initial), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation });
     tx.create(call, { status: 'running', reserved: reservation, createdAt: Date.now() });
   });
@@ -156,6 +168,7 @@ export async function saveAdminChapter(context: Context, input: { chapter: numbe
   const ref = context.ref.collection('chapters').doc(String(input.chapter));
   await context.db.runTransaction(async tx => {
     const [saved, project] = await tx.getAll(ref, context.ref);
+    checkTranslationDraftState(project.data(), context);
     if (!project.exists || (saved.data()?.version || 0) !== input.expectedVersion) throw new WatchError(409, 'This chapter changed in another tab. Reload before saving.');
     tx.set(ref, { title: input.title, text: input.text, version: input.expectedVersion + 1, updatedAt: Date.now() });
     tx.update(context.ref, { reviewedChapters: project.data()!.reviewedChapters.filter((index: number) => index !== input.chapter), version: project.data()!.version + 1, updatedAt: Date.now() });
@@ -166,6 +179,7 @@ export async function reviewAdminChapter(context: Context, input: { chapter: num
   if (!chapter.ready || chapter.report.blockers) throw new WatchError(422, 'Finish and check this chapter before marking it reviewed.');
   await context.db.runTransaction(async tx => {
     const [saved, project] = await tx.getAll(context.ref.collection('chapters').doc(String(input.chapter)), context.ref);
+    checkTranslationDraftState(project.data(), context);
     if (!project.exists || (saved.data()?.version || 0) !== input.expectedVersion) throw new WatchError(409, 'The chapter changed. Reload it before reviewing.');
     tx.update(context.ref, { reviewedChapters: [...new Set([...project.data()!.reviewedChapters, input.chapter])], version: project.data()!.version + 1, updatedAt: Date.now() });
   });
@@ -173,6 +187,7 @@ export async function reviewAdminChapter(context: Context, input: { chapter: num
 export async function saveAdminTranslationDetails(context: Context, input: { expectedVersion: number; title: string; editorCredit: string; price: number }) {
   await context.db.runTransaction(async tx => {
     const current = await tx.get(context.ref);
+    checkTranslationDraftState(current.data(), context);
     if (!current.exists || current.data()?.version !== input.expectedVersion) throw new WatchError(409, 'This draft changed. Reload its details before saving.');
     tx.update(context.ref, { title: input.title, editorCredit: input.editorCredit, price: input.price, version: input.expectedVersion + 1, updatedAt: Date.now() });
   });
@@ -204,6 +219,7 @@ export async function publishAdminTranslation(context: Context, actor: Authentic
   const coverUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(coverPath)}?alt=media&token=${token}`;
   try { return await db.runTransaction(async tx => {
     const [project, existing, policy, deletion] = await tx.getAll(ref, bookRef, policyRef, db.doc(`bookDeletions/${bookId}`));
+    checkTranslationDraftState(project.data(), context);
     const oldChapters = await tx.get(bookRef.collection('chapters'));
     const data = project.data();
     if (!data || data.version !== input.expectedVersion || data.cursor !== data.totalParts || data.sourceHash !== source.sourceHash || data.reviewedChapters.length !== source.chapters.length) throw new WatchError(409, 'The translation changed. Reload and review it before publishing.');

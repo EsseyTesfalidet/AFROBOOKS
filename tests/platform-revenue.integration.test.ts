@@ -65,7 +65,7 @@ test('malformed platform allocations cannot be fulfilled and ownership records c
     const client = rules.authenticatedContext(uid).firestore();
     await assertFails(setDoc(doc(client, 'platformBookRevenue/translation'), { recipient: 'platform', ownerUid: uid }));
     await assertFails(getDoc(doc(client, 'platformBookRevenue/translation')));
-    for (const path of ['adminTranslationProjects/private', 'adminTranslationProjects/private/chapters/0', 'adminTranslationProjects/private/parts/part-00000', 'adminTranslationProjects/private/samples/v2-part-0', 'translationUsage/day-fixture', 'translationSettings/budget', 'translationBudgetChanges/private']) {
+    for (const path of ['adminTranslationProjects/private', 'adminTranslationProjects/private/chapters/0', 'adminTranslationProjects/private/parts/part-00000', 'adminTranslationProjects/private/samples/v2-part-0', 'translationUsage/day-fixture', 'translationSettings/budget', 'translationBudgetChanges/private', 'translationDraftDeletions/private']) {
       await assertFails(setDoc(doc(client, path), { ownerUid: uid, text: 'private draft' }));
       await assertFails(getDoc(doc(client, path)));
     }

@@ -4,16 +4,17 @@ const { NextRequest } = require('next/server');
 const sharp = require('sharp');
 
 test('admin generates whole books, preserves edits, reviews chapters, creates private covers, researches prices and publishes platform editions', async () => {
-  const states = new Map(), files = new Map(), providerRequests = []; let sourceReads = 0, generationCalls = 0, coverCalls = 0, mode = 'ok', pause = null;
+  const states = new Map(), files = new Map(), providerRequests = []; let sourceReads = 0, generationCalls = 0, coverCalls = 0, mode = 'ok', pause = null, cleanupFails = false, cleanupPause = null;
   const fixtureArt = await sharp({ create: { width: 900, height: 1350, channels: 3, background: '#725937' } }).png().toBuffer();
   const snap = key => ({ id: key.split('/').at(-1), ref: db.doc(key), exists: states.has(key), data: () => states.get(key) });
   function collection(prefix, filters = [], limit = Infinity) {
-    return { doc: id => db.doc(prefix + '/' + id), where: (field, op, value) => collection(prefix, [...filters, { field, op, value }], limit), limit: count => collection(prefix, filters, count), get: async () => {
+    return { key: prefix, doc: id => db.doc(prefix + '/' + id), where: (field, op, value) => collection(prefix, [...filters, { field, op, value }], limit), limit: count => collection(prefix, filters, count), get: async () => {
       const docs = [...states.keys()].filter(key => key.startsWith(prefix + '/') && !key.slice(prefix.length + 1).includes('/') && filters.every(filter => filter.op === '==' ? states.get(key)[filter.field] === filter.value : false)).slice(0, limit).map(snap);
       return { docs, empty: docs.length === 0, size: docs.length };
     } };
   }
   const db = {
+    async recursiveDelete(ref) { for (const key of states.keys()) if (key.startsWith(ref.key + '/')) states.delete(key); },
     doc(key) { return { key, id: key.split('/').at(-1), get: async () => snap(key), collection: name => collection(key + '/' + name) }; }, collection,
     async runTransaction(fn) {
       const writes = [];
@@ -26,7 +27,11 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
   states.set('books/comparable-ti', { title: 'Published Tigrinya edition', language: 'Tigrinya', price: 299, status: 'live', sellerId: 'creator' });
   const shortContent = { chapters: [{ id: 'one', title: 'First chapter', content: '<p>The child has 2 books.</p><p>She walks home.</p>' }, { id: 'two', title: 'Second chapter', content: '<p>A friend brings 3 flowers.</p>' }], tracks: [] };
   const longContent = { chapters: [{ id: 'long', title: 'Long chapter', content: Array.from({ length: 30 }, (_, i) => `<p>Paragraph ${i}: ${'A long original sentence about the village and its people. '.repeat(12)}</p>`).join('') }], tracks: [] };
-  const bucket = { name: 'fixture.firebasestorage.app', file(key) { return {
+  const bucket = { name: 'fixture.firebasestorage.app', async getFiles({ prefix }) {
+    if (cleanupPause) await cleanupPause;
+    if (cleanupFails) throw Error('Fixture cleanup unavailable');
+    return [[...files.keys()].filter(key => key.startsWith(prefix)).map(name => ({ name, delete: async () => files.delete(name) }))];
+  }, file(key) { return {
     download: async () => { if (key.startsWith('free-library/books/')) { sourceReads++; return [Buffer.from(JSON.stringify(key.includes('anansi-and-wisdom') ? longContent : shortContent))]; } if (!files.has(key)) throw Error('Missing fixture file'); return [files.get(key)]; },
     save: async bytes => files.set(key, Buffer.from(bytes)), delete: async () => files.delete(key),
   }; } };
@@ -172,4 +177,63 @@ test('admin generates whole books, preserves edits, reviews chapters, creates pr
   states.set('translationSettings/budget', { daily: 'unlimited', monthly: 20000000, version: 4, updatedAt: Date.now() });
   assert.equal((await post('generate', { expectedCursor: stoppedAt, consent: true }, 'alice', 'anansi-and-wisdom', 'fr')).status, 503, 'invalid persisted settings fail closed');
   assert.equal(providerRequests.length, callsAtPause);
+  // Delete only the owner's private working copy, including published drafts.
+  const root = 'adminTranslationProjects/' + w.project.id, draft = states.get(root);
+  const deleteInput = { action: 'delete', projectId: draft.id, expectedUid: 'alice', expectedVersion: draft.version, expectedDraftEpoch: 0, confirmed: true };
+  const remove = (extra = {}, uid = 'alice', origin = 'https://afrobs.com') => POST(new NextRequest('https://afrobs.com/api/admin/translations', { method: 'POST', headers: { ...(uid ? { authorization: 'Bearer ' + uid } : {}), origin, 'content-type': 'application/json', 'x-vercel-ip-country': 'ER' }, body: JSON.stringify({ ...deleteInput, ...extra }) }));
+  assert.equal((await remove({}, '')).status, 401);
+  for (const uid of ['reader', 'creator']) assert.equal((await remove({ expectedUid: uid }, uid)).status, 403);
+  assert.equal((await remove({}, 'alice', 'https://evil.example')).status, 403);
+  assert.equal((await remove({ expectedUid: 'bob' })).status, 409);
+  assert.equal((await remove({ expectedUid: 'bob' }, 'bob')).status, 404);
+  for (const invalid of [{ confirmed: false }, { projectId: '../books/anything' }, { expectedVersion: -1 }, { expectedDraftEpoch: -1 }]) assert.equal((await remove(invalid)).status, 400);
+  assert.equal((await remove({ expectedVersion: draft.version - 1 })).status, 409);
+  for (const field of ['leaseUntil', 'assetLeaseUntil']) { states.set(root, { ...draft, [field]: Date.now() + 60000 }); assert.equal((await remove()).status, 409); }
+  states.set(root, draft);
+  states.set(root + '/samples/v2-part-0', { privateText: 'Cached sample' });
+  states.set('orders/protected-translation', { bookId: edition.bookId, status: 'paid', buyerId: 'reader' });
+  states.set('library/reader_translation', { bookId: edition.bookId, purchaseType: 'bought' });
+  const preserved = () => JSON.stringify([...states.entries()].filter(([key]) => /^(books|platformBookRevenue|translationUsage|orders|library)\//.test(key)));
+  const publicBefore = preserved(), coversBefore = [...files.entries()].filter(([key]) => key.startsWith('covers/')), providersBeforeDelete = providerRequests.length;
+  assert.equal((await remove()).status, 200);
+  assert.equal((await remove()).status, 200, 'deletion retries are idempotent');
+  assert.equal(preserved(), publicBefore, 'public editions, payments, reader access and shared usage are untouched');
+  assert.deepEqual([...files.entries()].filter(([key]) => key.startsWith('covers/')), coversBefore);
+  assert.equal(providerRequests.length, providersBeforeDelete, 'deleting calls no AI provider');
+  assert.equal([...states.keys()].filter(key => key.startsWith(root + '/')).length, 0);
+  assert.equal([...files.keys()].filter(key => key.startsWith('admin-translations/alice/' + draft.id + '/')).length, 0);
+  const marker = states.get(root); assert.equal(marker.cleanupComplete, true); assert.equal(marker.draftEpoch, 1); assert.equal(marker.title, undefined); assert.equal(marker.coverPath, undefined);
+  const audits = [...states.entries()].filter(([key]) => key.startsWith('translationDraftDeletions/'));
+  assert.equal(audits.length, 1); assert.equal(audits[0][1].budgetUsedUsd, draft.budgetUsedUsd); assert.equal(audits[0][1].publishedBookId, edition.bookId);
+  const afterDelete = await (await get('alice', 'a-very-tall-man', 'ti', '&view=projects')).json();
+  assert.equal(afterDelete.projects.some(item => item.projectId === draft.id), false); assert.equal(afterDelete.pendingDeletions.length, 0);
+  states.set('translationSettings/budget', { daily: 2000000, monthly: 20000000, version: 5, updatedAt: Date.now() });
+  const empty = await workspace(); assert.equal(empty.project, null); assert.equal(empty.draftEpoch, 1);
+  assert.equal((await (await get('alice', 'a-very-tall-man', 'ti', '&chapter=0')).json()).text, '');
+  for (const [action, values] of [['generate', { consent: true, expectedCursor: 0 }], ['sample', { consent: true, part: 0 }], ['save', { chapter: 0, expectedVersion: 0, title: 'Old', text: edited }], ['review', { chapter: 0, expectedVersion: 0, confirmed: true }], ['cover', { consent: true }], ['price', {}], ['details', { expectedVersion: 0, title: 'Old', editorCredit: 'Editor', price: 25 }], ['publish', publish]]) assert.equal((await post(action, values)).status, 409, 'stale tabs cannot mutate or recreate a deleted draft: ' + action);
+  assert.equal((await post('generate', { expectedDraftEpoch: 1, expectedCursor: 0, consent: true })).status, 200);
+  const fresh = (await workspace()).project; assert.equal(fresh.draftEpoch, 1); assert.equal(fresh.bookId, null); assert.equal(fresh.reviewedChapters.length, 0);
+  assert.equal((await remove()).status, 409, 'an old delete confirmation cannot delete a replacement draft');
+  assert.equal(preserved().includes(edition.bookId), true);
+  cleanupFails = true;
+  const sampleFixture = states.get('adminTranslationProjects/' + proAfter.project.id + '/samples/v2-part-0');
+  states.set(root + '/samples/v2-part-0', { ...sampleFixture, modelId: 'gemini-3.5-flash-lite' });
+  const next = { expectedVersion: fresh.version, expectedDraftEpoch: 1 };
+  assert.equal((await remove(next)).status, 503); assert.equal(states.get(root).cleanupComplete, false);
+  assert.equal((await post('generate', { expectedDraftEpoch: 2, expectedCursor: 0, consent: true })).status, 409, 'new work waits for cleanup');
+  assert.equal((await post('sample', { expectedDraftEpoch: 2, part: 0, consent: true })).status, 409, 'unfinished cleanup cannot reopen a cached deleted sample');
+  const visibleSamples = await (await get('alice', 'a-very-tall-man', 'ti', '&view=samples&part=0')).json();
+  assert.equal(visibleSamples.samples.some(item => item.modelId === 'gemini-3.5-flash-lite'), false);
+  const pending = await (await get('alice', 'a-very-tall-man', 'ti', '&view=projects')).json(); assert.equal(pending.pendingDeletions.length, 1);
+  cleanupFails = false; let finishCleanup; cleanupPause = new Promise(resolve => { finishCleanup = resolve; });
+  const retry = remove(next);
+  while (!states.get(root).cleanupLease) await new Promise(resolve => setTimeout(resolve, 1));
+  assert.equal((await remove(next)).status, 409, 'concurrent cleanup cannot race a new draft');
+  finishCleanup(); cleanupPause = null; assert.equal((await retry).status, 200);
+  assert.equal(states.get(root).cleanupComplete, true);
+  const classicDraft = states.get('adminTranslationProjects/' + classicWorkspace.project.id);
+  const readsBeforeDelete = sourceReads;
+  assert.equal((await remove({ projectId: classicDraft.id, expectedVersion: classicDraft.version, expectedDraftEpoch: 0 })).status, 200, 'deleting private work does not require source territory access');
+  assert.equal(sourceReads, readsBeforeDelete);
+  assert.equal(states.get('books/' + classicEdition.bookId).status, 'live');
 });

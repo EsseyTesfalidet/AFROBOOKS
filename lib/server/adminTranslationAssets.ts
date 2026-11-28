@@ -8,6 +8,7 @@ import type { TranslationPriceResearch } from '@/lib/translations/adminTypes';
 import type { AuthenticatedRequestUser } from './auth';
 import { geminiAvailability } from './translationGemini';
 import { checkTranslationReservation, translationBudgetRefs } from './translationBudget';
+import { checkTranslationDraftState } from './translationDraftState';
 import { WatchError } from './watchErrors';
 import { escapeTranslationText, type TranslationContext } from './adminTranslations';
 
@@ -56,6 +57,7 @@ export async function generateAdminCover(context: TranslationContext, actor: Aut
   const lease = randomUUID(), request = ref.collection('requests').doc(lease), reservation = 100000;
   await db.runTransaction(async tx => {
     const [current, daily, monthly, limits] = await tx.getAll(ref, day, month, settings);
+    checkTranslationDraftState(current.data(), context);
     if (!current.exists || current.data()!.assetLeaseUntil > Date.now()) throw new WatchError(409, 'A cover operation is already running. Reload after it finishes.');
     const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
     tx.update(ref, { assetLease: lease, assetLeaseUntil: Date.now() + 120000, budgetUsedUsd: Number(current.data()?.budgetUsedUsd || 0) + reservation / 1e6 });
@@ -127,6 +129,6 @@ export async function researchTranslationPrice(context: TranslationContext): Pro
   const research: TranslationPriceResearch = { checkedAt: Date.now(), suggestedPrice: affordableTranslationPrice(context.source.words, short, comparables.map(item => item.price)),
     method: comparables.length ? 'market_comparison' : 'pricing_guide', comparables,
     explanation: comparables.length ? 'Available Google Books retail listings and same-language AfroNarra catalog prices were compared with book length and the low-cost translation guide. Titles, formats and languages can differ; these references do not prove demand or an optimal price. You choose the final reader price.' : 'No matching paid ebook prices were available from Google Books or the same-language AfroNarra catalog. This is a low-cost launch suggestion based on length and format, not a researched market price. You can change it before publication.' };
-  await context.db.runTransaction(async tx => { const current = await tx.get(context.ref); if (!current.exists) throw new WatchError(409, 'Reload this draft.'); tx.update(context.ref, { priceResearch: research, price: research.suggestedPrice, version: current.data()!.version + 1, updatedAt: Date.now() }); });
+  await context.db.runTransaction(async tx => { const current = await tx.get(context.ref); checkTranslationDraftState(current.data(), context); if (!current.exists) throw new WatchError(409, 'Reload this draft.'); tx.update(context.ref, { priceResearch: research, price: research.suggestedPrice, version: current.data()!.version + 1, updatedAt: Date.now() }); });
   return research;
 }

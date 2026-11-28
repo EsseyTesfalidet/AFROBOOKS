@@ -10,6 +10,7 @@ import { translationTitleProblem } from '@/lib/translations/languages';
 import type { TranslationSample } from '@/lib/translations/adminTypes';
 import { reviewTranslation } from '@/lib/translations/review';
 import { checkTranslationReservation } from './translationBudget';
+import { checkTranslationDraftState } from './translationDraftState';
 
 function sampleRequest(context: TranslationContext, part: number, model: TranslationModelId) {
   const section = context.source.parts[part];
@@ -31,28 +32,31 @@ function preview(context: TranslationContext, saved: SavedSample): TranslationSa
 }
 export async function adminTranslationSamples(context: TranslationContext, actor: AuthenticatedRequestUser, part: number) {
   const quotes = TRANSLATION_MODELS.map(model => ({ modelId: model.id, reservationUsd: generationReservation(sampleRequest(context, part, model.id), model.id) / 1e6 }));
-  const records = await Promise.all(TRANSLATION_MODELS.map(model => {
+  const records = await Promise.all(TRANSLATION_MODELS.map(async model => {
     const id = translationProjectId(actor.uid, context.source.title.id, context.language.code, context.source.sourceHash, model.id);
-    return context.db.doc(`adminTranslationProjects/${id}`).collection('samples').doc(sampleId(part)).get();
+    const ref = context.db.doc(`adminTranslationProjects/${id}`);
+    const [project, sample] = await Promise.all([ref.get(), ref.collection('samples').doc(sampleId(part)).get()]);
+    return project.exists && !project.data()?.deletedAt && sample.exists ? sample : null;
   }));
   return { part, sourceText: context.source.parts[part].blocks.map(block => block.text).join('\n\n'), quotes,
-    samples: records.filter(record => record.exists).map(record => preview(context, record.data() as SavedSample)) };
+    samples: records.flatMap(record => record ? [preview(context, record.data() as SavedSample)] : []) };
 }
 export async function generateAdminTranslationSample(context: TranslationContext, actor: AuthenticatedRequestUser, part: number) {
   if (!geminiAvailability(actor).aiAvailable) throw new WatchError(503, 'Gemini generation is not configured.');
   const { db, ref, model, source } = context, body = sampleRequest(context, part, model.id), sample = ref.collection('samples').doc(sampleId(part));
-  const cached = await sample.get();
-  if (cached.exists) return { sample: preview(context, cached.data() as SavedSample), cached: true };
+  const cached = context.project ? await sample.get() : null;
+  if (cached?.exists) return { sample: preview(context, cached.data() as SavedSample), cached: true };
   const reservation = generationReservation(body, model.id);
   if (reservation > TRANSLATION_BUDGET.request) throw new WatchError(422, 'This sample exceeds the per-request budget.');
   const { day, month, settings } = budgetRefs(db), lease = randomUUID(), request = ref.collection('requests').doc(lease);
   const reserved = await db.runTransaction(async tx => {
     const [current, daily, monthly, existing, limits] = await tx.getAll(ref, day, month, sample, settings);
-    if (existing.exists) return false;
     const old = current.data();
+    checkTranslationDraftState(old, context, true);
+    if (existing.exists) return false;
     if (old?.leaseUntil > Date.now()) throw new WatchError(409, 'A translation operation is running. Wait for it to finish.');
     const { dailyUsed: d, monthlyUsed: m } = checkTranslationReservation(reservation, limits, daily, monthly);
-    tx.set(ref, { ...(old || initialTranslationProject(context, actor)), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
+    tx.set(ref, { ...(!old?.deletedAt && old || initialTranslationProject(context, actor)), lease, leaseUntil: Date.now() + 120000, budgetUsedUsd: Number(old?.budgetUsedUsd || 0) + reservation / 1e6 });
     tx.set(day, { reserved: d + reservation }); tx.set(month, { reserved: m + reservation });
     tx.create(request, { kind: 'sample', modelId: model.id, part, status: 'running', reserved: reservation, createdAt: Date.now() });
     return true;

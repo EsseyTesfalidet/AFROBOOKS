@@ -49,6 +49,12 @@ After an interrupted generation response, the browser checks the private server 
 
 Typing, saving, reviewing, opening pages and normal builds do not invoke Gemini. Price research uses public listings and the existing catalog, without an AI search charge. Only the source sections needed for generation are sent; no payment details or user email go into prompts.
 
+## Deleting a saved draft
+
+Open **Admin → Translations → Your saved translations**, choose **Delete draft** beside the model's draft, and confirm. Cancel keeps it intact. Pause generation and let the current AI request finish first. Deletion removes that private draft's generated sections, edits, cached samples, request metadata and temporary cover. Other model drafts, published editions and covers, purchases, libraries, revenue records and shared AI usage remain unchanged. Deleting does not reverse AI charges.
+
+The API checks the signed-in administrator, ownership, confirmation, draft version and generation identity. Stale tabs cannot save or regenerate a deleted draft. A minimal deletion marker and private cost audit remain; neither contains the translated text. If storage cleanup fails, the draft disappears from the active list and **Finish draft cleanup → Retry cleanup** finishes the removal. Fresh generation is blocked until cleanup completes. After deletion, explicitly choosing Generate or Test starts a fresh draft and can incur new AI costs; old edits are not restored.
+
 ## Payments
 
 The private `platformBookRevenue/{bookId}` record is created atomically with the edition and chapters. Its version 2 policy binds the owner, allowlisted source/hash, language, draft version and publishing-rights approval. Version 1 records remain supported for existing pilot editions. Public book flags, book language and checkout input cannot establish revenue ownership.

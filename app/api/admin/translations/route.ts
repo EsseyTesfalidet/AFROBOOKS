@@ -7,6 +7,7 @@ import { adminTranslationWorkspace, adminTranslationAction, adminTranslationChap
 import { generateAdminCover, researchTranslationPrice, adminCoverPreview } from '@/lib/server/adminTranslationAssets';
 import { adminTranslationSamples, generateAdminTranslationSample } from '@/lib/server/adminTranslationSamples';
 import { readAdminTranslationBudget, saveAdminTranslationBudget, translationBudgetUpdate } from '@/lib/server/translationBudget';
+import { deleteTranslationDraft, deleteTranslationDraftInput } from '@/lib/server/deleteTranslationDraft';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -36,9 +37,11 @@ export async function POST(request: NextRequest) {
     const actor = await watchActor(request); translationAdministrator(actor); await watchRateLimit(actor, 'admin-translation-write', 60);
     const body = await watchBody(request, 800000);
     if (body && typeof body === 'object' && body.action === 'budget') return watchJson(await saveAdminTranslationBudget(actor, translationBudgetUpdate.parse(body)));
+    if (body && typeof body === 'object' && body.action === 'delete') return watchJson(await deleteTranslationDraft(actor, deleteTranslationDraftInput.parse(body)));
     const input = adminTranslationAction.parse(body);
     if (input.expectedUid !== actor.uid) throw new WatchError(409, 'Your account changed. Reopen this translation.');
     const context = await translationContext(actor, input, country(request));
+    if (input.expectedDraftEpoch !== context.draftEpoch) throw new WatchError(409, 'This draft was deleted or replaced. Reload saved translations before continuing.');
     switch (input.action) {
       case 'sample': return watchJson(await generateAdminTranslationSample(context, actor, input.part));
       case 'generate': return watchJson(await generateAdminTranslation(context, actor, input.expectedCursor));

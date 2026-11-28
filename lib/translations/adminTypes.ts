@@ -13,11 +13,17 @@ export interface TranslationProject {
   modelId?: TranslationModelId;
   leaseUntil?: number;
   assetLeaseUntil?: number;
+  draftEpoch?: number;
 }
 export interface TranslationPriceResearch {
   checkedAt: number; suggestedPrice: number; explanation: string;
   method: 'market_comparison' | 'pricing_guide';
   comparables: { title: string; price: number; currency: 'USD'; url: string; source: string }[];
+}
+export interface SavedTranslationProject {
+  projectId: string; sourceId: string; language: string; modelId: TranslationModelId; title: string;
+  cursor: number; totalParts: number; version: number; draftEpoch: number;
+  bookId: string | null; updatedAt: number; isRunning: boolean;
 }
 export interface TranslationChapterSummary { index: number; title: string; firstPart: number; lastPart: number }
 export interface AdminTranslationWorkspace {
@@ -25,6 +31,7 @@ export interface AdminTranslationWorkspace {
   chapters: TranslationChapterSummary[]; totalParts: number; suggestedPrice: number;
   generationAvailable: boolean; reason: string; restrictedSource: boolean;
   modelId: TranslationModelId;
+  draftEpoch: number;
   estimate: { textUpperUsd: number; sectionUpperUsd: number; coverReservationUsd: number };
   budget: { dailyRemaining: number; monthlyRemaining: number; dailyLimit: number; monthlyLimit: number };
 }
