@@ -13,7 +13,7 @@ export async function authenticatedGet<T>(path: string): Promise<T> {
   return result as T;
 }
 
-export async function authenticatedPost<T = unknown>(path: string, body: unknown): Promise<T> {
+export async function authenticatedPost<T = unknown>(path: string, body: unknown, options: { timeoutMs?: number } = {}): Promise<T> {
   const user = auth.currentUser;
   if (!user) throw new Error('Please sign in to continue.');
   const response = await appFetch(path, {
@@ -23,8 +23,10 @@ export async function authenticatedPost<T = unknown>(path: string, body: unknown
       Authorization: `Bearer ${await user.getIdToken()}`,
     },
     body: JSON.stringify(body),
-  });
-  const result = await response.json();
+  }, options.timeoutMs);
+  let result;
+  try { result = await response.json(); }
+  catch { throw new Error(response.status === 504 ? 'The server took too long to respond. Check saved progress before trying again.' : 'The server response was interrupted. Check saved progress before trying again.'); }
   if (!response.ok) {
     const reference =
       typeof result.reference === 'string' && /^req_[A-Za-z0-9]+$/.test(result.reference)

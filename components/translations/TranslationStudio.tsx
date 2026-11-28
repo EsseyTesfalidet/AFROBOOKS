@@ -12,12 +12,13 @@ import type { AdminTranslationChapter, AdminTranslationWorkspace, TranslationSam
 import { DEFAULT_TRANSLATION_MODEL, LEGACY_TRANSLATION_MODEL, TRANSLATION_MODELS, TRANSLATION_PRICING_SOURCE, TRANSLATION_PRICING_CHECKED, translationModel, translationModelRates, type TranslationModelId } from '@/lib/translations/models';
 import './translation-studio.css';
 import TranslationBudgetControls from './TranslationBudgetControls';
+import { reconcileTranslationSection, TRANSLATION_AI_REQUEST_TIMEOUT_MS } from '@/lib/translations/recovery';
 
 const endpoint = '/api/admin/translations';
 const money = (value: number) => `$${value.toFixed(2)}`;
 const smallCost = (value: number) => `$${value.toFixed(4)}`;
 type SampleResults = { sourceText: string; quotes: { modelId: TranslationModelId; reservationUsd: number }[]; samples: TranslationSample[] };
-const problem = (reason: unknown) => reason instanceof Error ? reason.message : 'This action could not be completed. Try again.';
+const problem = (reason: unknown) => reason instanceof Error ? ['AbortError', 'TimeoutError'].includes(reason.name) ? 'This request took too long. Saved sections are kept; reload saved progress before resuming.' : reason.message : 'This action could not be completed. Try again.';
 function priceCents(text: string) {
   if (!/^\d{1,2}(?:\.\d{0,2})?$/.test(text)) return null;
   const [whole, decimal = ''] = text.split('.'); return Number(whole) * 100 + Number(decimal.padEnd(2, '0'));
@@ -107,14 +108,40 @@ function BookTranslation({ uid, source, language, modelId, samplePart, budgetRev
     authenticatedGet<SampleResults>(`${endpoint}?${query}&view=samples&part=${samplePart}`).then(data => { if (active && useAuthStore.getState().firebaseUser?.uid === uid) setSamples(data); }).catch(reason => { if (active) setSampleError(problem(reason)); });
     return () => { active = false; };
   }, [query, samplePart, uid]);
-  async function post(action: string, values: Record<string, unknown> = {}) { return authenticatedPost<Record<string, unknown>>(endpoint, { action, sourceId: source.id, language, modelId, expectedUid: uid, ...values }); }
+  async function post(action: string, values: Record<string, unknown> = {}) { return authenticatedPost<Record<string, unknown>>(endpoint, { action, sourceId: source.id, language, modelId, expectedUid: uid, ...values }, { timeoutMs: ['generate', 'sample', 'cover'].includes(action) ? TRANSLATION_AI_REQUEST_TIMEOUT_MS : undefined }); }
+  async function checkSection(expectedCursor: number) {
+    return reconcileTranslationSection({ expectedCursor, read: refresh, shouldRead: current, shouldWait: () => running.current,
+      onWaiting: () => { if (current()) setMessage('This section is still running. Checking saved progress before continuing…'); } });
+  }
   async function generateBook() {
     if (busy || !workspace?.generationAvailable) return;
     running.current = true; setBusy('generate'); setError(''); setMessage('Gemini is drafting your book. Every completed section is saved.');
     try {
       let latest = await refresh();
       while (current() && running.current && (latest.project?.cursor || 0) < latest.totalParts) {
-        await post('generate', { expectedCursor: latest.project?.cursor || 0, consent: true }); latest = await refresh();
+        const expectedCursor = latest.project?.cursor || 0;
+        if ((latest.project?.leaseUntil || 0) > Date.now()) {
+          const checked = await checkSection(expectedCursor);
+          if (!checked) return;
+          latest = checked.state;
+          if (checked.advanced) continue;
+          if (!running.current) break;
+          throw new Error('The previous section has not completed. Saved text is kept; reload progress and resume when it is ready.');
+        }
+        try {
+          await post('generate', { expectedCursor, consent: true });
+          if (!current()) return;
+          latest = await refresh();
+        } catch (reason) {
+          if (!current()) return;
+          setMessage('Checking whether the server saved this section…');
+          const checked = await checkSection(expectedCursor);
+          if (!checked) return;
+          latest = checked.state;
+          if (checked.advanced) continue;
+          if (!running.current) break;
+          throw reason;
+        }
       }
       if (!current()) return;
       if (!running.current) { setMessage('Paused. Completed sections are saved; Resume generation continues where Gemini stopped.'); return; }

@@ -12,6 +12,7 @@ async function main() {
   const css = (await require('postcss')([require('tailwindcss')]).process(fs.readFileSync('app/globals.css', 'utf8').replace(/^@import.*$/gm, ''), { from: 'app/globals.css' })).css + fs.readFileSync('components/translations/translation-studio.css', 'utf8');
   const image = 'data:image/jpeg;base64,' + (await require('sharp')({ create: { width: 300, height: 450, channels: 3, background: '#b39a66' } }).jpeg().toBuffer()).toString('base64');
   const states = new Map(), calls = [];
+  const lostResponses = new Set(), generationCalls = new Map();
   let spending = { version: 0, updatedAt: null, dailyLimit: .25, monthlyLimit: 5 };
   const budget = () => ({ ...spending, requestLimit: .1, dailyUsed: .05, monthlyUsed: .1, dailyRemaining: Math.max(0, spending.dailyLimit - .05), monthlyRemaining: Math.max(0, spending.monthlyLimit - .1), utcDay: '2026-11-27', utcMonth: '2026-11' });
   const manifest = [{ index: 0, title: 'First chapter', firstPart: 0, lastPart: 0 }, { index: 1, title: 'Second chapter', firstPart: 1, lastPart: 1 }];
@@ -42,6 +43,14 @@ async function main() {
       if (body.action === 'generate') {
         assert.equal(body.consent, true); await new Promise(resolve => setTimeout(resolve, 350));
         project ||= initial(body);
+        if (body.expectedCursor !== project.cursor || project.leaseUntil > Date.now()) { response.statusCode = 409; return json({ error: 'The section is already running or saved.' }); }
+        const callKey = id + ':' + body.expectedCursor; generationCalls.set(callKey, (generationCalls.get(callKey) || 0) + 1);
+        if (body.expectedCursor === 1 && !lostResponses.has(id)) {
+          assert.equal(body.expectedCursor, project.cursor); lostResponses.add(id); project.leaseUntil = Date.now() + 10000; states.set(id, project);
+          setTimeout(() => { project.cursor++; project.version++; project.leaseUntil = 0; states.set(id, project); }, 150);
+          response.writeHead(200, { 'Content-Type': 'application/json' }); response.write('{"cursor":');
+          setTimeout(() => response.destroy(), 20); return;
+        }
         assert.equal(body.expectedCursor, project.cursor); project.cursor++; project.version++; states.set(id, project); return json({ cursor: project.cursor, totalParts: 2 });
       }
       assert.ok(project); project.version++;
@@ -84,6 +93,7 @@ async function main() {
     await page.getByRole('button', { name: 'Resume generation', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Resume generation', exact: true }).click();
     await page.getByRole('button', { name: 'Draft generated', exact: true }).waitFor();
+    assert.equal(lostResponses.size, 1); assert.ok([...generationCalls.values()].every(count => count === 1), 'a lost response is recovered by reads without repeating a paid section');
     await page.getByRole('img', { name: /cover preview/ }).waitFor(); await page.getByText('Comparable published ebook', { exact: true }).waitFor();
     const text = page.getByRole('textbox', { name: /Gemini translation/ });
     await text.fill('እዚ ብኣዳላዊ ዝተኣረመ ጽሑፍ እዩ።');
@@ -107,7 +117,7 @@ async function main() {
     await page.locator('summary').filter({ hasText: 'AI spending limits' }).click(); assert.equal(await daily.inputValue(), '3.00'); assert.equal(await monthly.inputValue(), '20.00');
     await page.evaluate(() => window.login('bob')); await page.getByRole('button', { name: 'Generate book draft', exact: true }).waitFor(); assert.equal(await text.inputValue(), '');
     await page.evaluate(() => window.login(null)); await page.getByRole('link', { name: 'Sign in', exact: true }).waitFor(); assert.ok(!(await page.textContent('body')).includes('ብኣዳላዊ'));
-    assert.deepEqual(errors, []); console.log('PASS editable Admin spending limits, unsaved chapter preservation, admin model selection, side-by-side cached samples, automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
+    assert.deepEqual(errors, []); console.log('PASS lost-response recovery without repeated generation, editable Admin spending limits, unsaved chapter preservation, admin model selection, side-by-side cached samples, automatic generation, pause/resume, cover preview, pricing references, chapter editing/review, explicit publishing, persistence, account isolation and 320–1280px layouts.');
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

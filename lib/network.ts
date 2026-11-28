@@ -26,7 +26,8 @@ export async function appFetch(input: RequestInfo | URL, init: RequestInit = {},
   try {
     return await accountFetch(input, { ...init, signal: controller.signal });
   } catch (error) {
-    if (!init.signal?.aborted && typeof window !== 'undefined') window.dispatchEvent(new Event(CONNECTION_FAILED));
+    // Reaching our own deadline does not establish that the device is offline.
+    if (!controller.signal.aborted && !init.signal?.aborted && typeof window !== 'undefined') window.dispatchEvent(new Event(CONNECTION_FAILED));
     throw error;
   } finally {
     clearTimeout(timer);

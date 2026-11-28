@@ -11,6 +11,8 @@ export interface TranslationProject {
   priceResearch?: TranslationPriceResearch;
   budgetUsedUsd?: number;
   modelId?: TranslationModelId;
+  leaseUntil?: number;
+  assetLeaseUntil?: number;
 }
 export interface TranslationPriceResearch {
   checkedAt: number; suggestedPrice: number; explanation: string;
